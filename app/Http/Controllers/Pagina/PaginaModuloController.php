@@ -24,7 +24,7 @@ class PaginaModuloController extends Controller
         $nome = ModulosParceiro::MODULOS[$modulo]['label'];
 
         return redirect()
-            ->route('pagina.show', $tenant->id)
+            ->route('pagina.secao', [$tenant->id, 'configuracao'])
             ->with('success', "{$nome} ".($dados['habilitado'] ? 'habilitado' : 'desabilitado').' para este parceiro.');
     }
 }

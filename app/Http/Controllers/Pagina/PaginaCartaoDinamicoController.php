@@ -38,7 +38,7 @@ class PaginaCartaoDinamicoController extends Controller
         ]);
 
         return redirect()
-            ->route('pagina.show', $tenant->id)
+            ->route('pagina.secao', [$tenant->id, 'cartao-dinamico'])
             ->with('message', 'Estilo do Cartão Dinâmico atualizado com sucesso.')
             ->with('type', 'success');
     }
@@ -62,7 +62,7 @@ class PaginaCartaoDinamicoController extends Controller
         ]);
 
         return redirect()
-            ->route('pagina.show', $tenant->id)
+            ->route('pagina.secao', [$tenant->id, 'cartao-dinamico'])
             ->with('message', 'Configuração do QR Code e textos do verso atualizada com sucesso.')
             ->with('type', 'success');
     }
@@ -171,7 +171,7 @@ class PaginaCartaoDinamicoController extends Controller
             $detail->update(['configuracao' => $config]);
 
             return redirect()
-                ->route('pagina.show', $tenant->id)
+                ->back(fallback: route('pagina.secao', [$tenant->id, 'cartao-dinamico']))
                 ->with('message', 'Cartão Dinâmico atualizado com sucesso.')
                 ->with('type', 'success');
         } catch (\Throwable $e) {

@@ -72,4 +72,7 @@ Route::middleware('permission:paginas.edit')->group(function () {
 });
 
 // Por último: '/{tenant}' não pode capturar 'create' nem os prefixos acima.
-Route::middleware('permission:paginas.show')->get('/{tenant}', PaginaShowController::class)->name('show');
+Route::middleware('permission:paginas.show')->group(function () {
+    Route::get('/{tenant}/{secao}', PaginaShowController::class)->whereIn('secao', array_keys(PaginaShowController::PAGINAS))->name('secao');
+    Route::get('/{tenant}', PaginaShowController::class)->name('show');
+});

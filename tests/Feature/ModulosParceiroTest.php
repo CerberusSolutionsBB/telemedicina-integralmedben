@@ -49,7 +49,7 @@ class ModulosParceiroTest extends TestCase
         $admin = tap(User::factory()->create())->givePermissionTo('paginas.edit');
 
         $this->actingAs($admin)->put($rota('servicos'), ['habilitado' => true])
-            ->assertRedirect(route('pagina.show', $this->tenant->id))
+            ->assertRedirect(route('pagina.secao', [$this->tenant->id, 'configuracao']))
             ->assertSessionHas('success', 'Serviços habilitado para este parceiro.');
         $this->assertTrue(ModulosParceiro::habilitado($this->tenant->id, 'servicos'));
 

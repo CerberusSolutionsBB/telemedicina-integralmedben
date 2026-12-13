@@ -78,7 +78,7 @@ class PaginaPlanoController extends Controller
         });
 
         return redirect()
-            ->route('pagina.show', $tenant->id)
+            ->route('pagina.secao', [$tenant->id, 'planos'])
             ->with('message', 'Planos atualizados com sucesso.')
             ->with('type', 'success');
     }
@@ -91,7 +91,7 @@ class PaginaPlanoController extends Controller
         $liberadas = $planoCotaService->zerarContagem($tenant->id, $codPlano);
 
         return redirect()
-            ->route('pagina.show', $tenant->id)
+            ->route('pagina.secao', [$tenant->id, 'planos'])
             ->with('message', "Contagem zerada: {$liberadas} vaga(s) liberada(s).")
             ->with('type', 'success');
     }

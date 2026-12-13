@@ -20,7 +20,7 @@ class PaginaCupomController extends Controller
         $cupomService->definirTeto($tenant->id, isset($dados['teto']) ? (float) $dados['teto'] : null);
 
         return redirect()
-            ->route('pagina.show', $tenant->id)
+            ->route('pagina.secao', [$tenant->id, 'beneficiario'])
             ->with('message', 'Teto de desconto dos cupons atualizado.')
             ->with('type', 'success');
     }
