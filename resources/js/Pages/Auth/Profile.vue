@@ -9,6 +9,7 @@ import { showToast } from '@/Utils/toast';
 import Breadcrumb from "@/Components/Breadcrumb.vue";
 import InputError from "@/Components/InputError.vue";
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal.vue';
+import PasskeysPerfil from '@/Components/Perfil/PasskeysPerfil.vue';
 import { useAbaAtiva } from '@/Composables/Pagina/useAbaAtiva';
 import {
     ArrowLeft,
@@ -37,6 +38,8 @@ const can = computed(() => page.props.authUser?.can);
 // localhost, então adivinhar pelo endereço abria o layout do parceiro no central.
 const props = defineProps({
     isTenant: { type: Boolean, default: false },
+    // Só no painel central; null nos parceiros.
+    passkeys: { type: Array, default: null },
 });
 const isTenant = computed(() => props.isTenant);
 
@@ -420,6 +423,8 @@ const goBack = () => {
                         </div>
                     </form>
                 </div>
+                <!-- Passkeys (só painel central) -->
+                <PasskeysPerfil v-if="!isTenant" :passkeys="passkeys ?? []" />
                 <!-- Zona de Perigo -->
                 <div class="bg-red-50 rounded-xl border border-red-200 p-6">
                     <div class="flex items-center gap-2 mb-4 text-red-900 font-semibold">

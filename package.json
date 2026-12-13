@@ -24,6 +24,7 @@
     "dependencies": {
         "@cyhnkckali/vue3-color-picker": "^2.1.7",
         "@headlessui/vue": "^1.7.23",
+        "@simplewebauthn/browser": "^14.2.0",
         "@tiptap/extension-placeholder": "^3.21.0",
         "@tiptap/extension-underline": "^3.21.0",
         "@tiptap/starter-kit": "^3.21.0",

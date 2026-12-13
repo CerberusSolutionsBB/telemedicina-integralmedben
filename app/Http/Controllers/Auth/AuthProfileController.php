@@ -16,9 +16,21 @@ class AuthProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
+        $isTenant = tenancy()->initialized;
+
         return Inertia::render('Auth/Profile', [
             // Mesma página nos dois painéis: define o layout e as rotas de volta.
-            'isTenant' => tenancy()->initialized,
+            'isTenant' => $isTenant,
+            // Passkeys existem só no painel central.
+            'passkeys' => $isTenant ? null : $request->user()->passkeys()
+                ->latest()
+                ->get(['id', 'name', 'created_at', 'last_used_at'])
+                ->map(fn ($passkey) => [
+                    'id' => $passkey->id,
+                    'nome' => $passkey->name,
+                    'criada_em' => $passkey->created_at?->toIso8601String(),
+                    'usada_em' => $passkey->last_used_at?->toIso8601String(),
+                ]),
         ]);
     }
 
