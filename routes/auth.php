@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasskeyLoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -22,6 +23,15 @@ Route::middleware([PreventAccessFromTenantDomains::class, 'guest'])->group(funct
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+    // Login com passkey (só no painel central).
+    Route::get('login/passkey/opcoes', [PasskeyLoginController::class, 'opcoes'])
+        ->middleware('throttle:30,1')
+        ->name('passkey.login.opcoes');
+
+    Route::post('login/passkey', [PasskeyLoginController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('passkey.login');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

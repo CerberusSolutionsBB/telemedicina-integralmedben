@@ -19,6 +19,7 @@
         "phpoffice/phpspreadsheet": "^5.7",
         "resend/resend-laravel": "^1.7",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "spatie/laravel-passkeys": "^1.8",
         "spatie/laravel-permission": "^7.2",
         "stancl/tenancy": "^3.9",
         "tightenco/ziggy": "^2.0"

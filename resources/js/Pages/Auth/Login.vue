@@ -1,6 +1,8 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ref, computed, onMounted } from 'vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { KeyRound, Loader2 } from 'lucide-vue-next';
+import { assinarLoginComPasskey, mensagemErroPasskey, suportaPasskey } from '@/Composables/Auth/passkey';
 import { showToast } from '@/Utils/toast';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
@@ -71,6 +73,38 @@ const checkCapsLock = (event) => {
     // Autofill dispara keydown/keyup como Event genérico, sem getModifierState
     if (typeof event.getModifierState !== 'function') return;
     capsLockOn.value = event.getModifierState('CapsLock');
+};
+
+// Passkey: alternativa à senha. O botão só aparece se o navegador suportar.
+const podeUsarPasskey = ref(false);
+const entrandoComPasskey = ref(false);
+const erroPasskey = ref('');
+
+onMounted(() => {
+    podeUsarPasskey.value = suportaPasskey();
+});
+
+const entrarComPasskey = async () => {
+    erroPasskey.value = '';
+    entrandoComPasskey.value = true;
+
+    let credencial;
+    try {
+        credencial = await assinarLoginComPasskey();
+    } catch (erro) {
+        erroPasskey.value = mensagemErroPasskey(erro) ?? '';
+        entrandoComPasskey.value = false;
+        return;
+    }
+
+    router.post(route('passkey.login'), { credencial, remember: form.remember }, {
+        onError: (erros) => {
+            erroPasskey.value = erros.passkey || erros.credencial || 'Não foi possível entrar com a passkey.';
+        },
+        onFinish: () => {
+            entrandoComPasskey.value = false;
+        },
+    });
 };
 
 const togglePassword = () => {
@@ -301,6 +335,30 @@ const submit = () => {
                             </svg>
                             {{ form.processing ? 'Entrando...' : 'Entrar' }}
                         </Button>
+                    </div>
+
+                    <!-- Passkey -->
+                    <div v-if="podeUsarPasskey" class="space-y-3">
+                        <div class="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+                            <span class="h-px flex-1 bg-border"></span>
+                            ou
+                            <span class="h-px flex-1 bg-border"></span>
+                        </div>
+
+                        <button type="button" :disabled="entrandoComPasskey || form.processing"
+                            :aria-describedby="erroPasskey ? 'erro-passkey' : undefined" @click="entrarComPasskey"
+                            class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-input bg-card px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none dark:focus-visible:ring-offset-gray-900">
+                            <Loader2 v-if="entrandoComPasskey" class="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                            <KeyRound v-else class="h-5 w-5 text-cyan-600" aria-hidden="true" />
+                            {{ entrandoComPasskey ? 'Aguardando a passkey…' : 'Entrar com passkey' }}
+                        </button>
+
+                        <p v-if="erroPasskey" id="erro-passkey" role="alert" class="text-sm text-red-600">
+                            {{ erroPasskey }}
+                        </p>
+                        <p v-else class="text-center text-xs text-muted-foreground">
+                            Use a digital, o rosto ou o PIN do seu dispositivo. Cadastre a passkey em Perfil › Segurança.
+                        </p>
                     </div>
 
                     <!-- Link para Registro -->
