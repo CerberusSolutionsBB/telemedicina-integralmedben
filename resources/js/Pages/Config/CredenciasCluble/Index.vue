@@ -22,6 +22,7 @@ import {
 import { ref, computed, watch } from 'vue';
 import Button from '@/Components/ui/button/Button.vue';
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal.vue';
+import MenuAcoes from '@/Components/MenuAcoes.vue';
 
 const props = defineProps({
     credencias: {
@@ -304,30 +305,12 @@ const getTokenStatus = (credencial) => {
                                     </td>
 
                                     <!-- Ações -->
-                                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                                        <div class="flex justify-end gap-2">
-                                            <!-- Renovar Token -->
-                                            <button @click="refreshToken(credencial)"
-                                                class="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
-                                                title="Renovar Token">
-                                                <RefreshCw class="w-4 h-4" />
-                                            </button>
-
-                                            <!-- Editar -->
-                                            <button
-                                                @click="router.visit(route('configuracoes.credencias_cluble.edit', credencial.id))"
-                                                class="p-1.5 text-cyan-600 hover:text-cyan-800 hover:bg-cyan-50 rounded-lg transition-colors"
-                                                title="Editar">
-                                                <Pencil class="w-4 h-4" />
-                                            </button>
-
-                                            <!-- Deletar -->
-                                            <button @click="openDeleteModal(credencial)"
-                                                class="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
-                                                title="Deletar">
-                                                <Trash2 class="w-4 h-4" />
-                                            </button>
-                                        </div>
+                                    <td class="whitespace-nowrap px-6 py-1.5 text-right text-sm font-medium">
+                                        <MenuAcoes :nome="credencial.title" :itens="[
+                                            { rotulo: 'Renovar token', icone: RefreshCw, acao: () => refreshToken(credencial) },
+                                            { rotulo: 'Editar credencial', icone: Pencil, href: route('configuracoes.credencias_cluble.edit', credencial.id) },
+                                            { rotulo: 'Excluir credencial', icone: Trash2, variante: 'perigo', separador: true, acao: () => openDeleteModal(credencial) },
+                                        ]" />
                                     </td>
                                 </tr>
                             </tbody>

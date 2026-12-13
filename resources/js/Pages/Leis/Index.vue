@@ -5,6 +5,7 @@ import { Pencil, Trash2, Plus, Search, X, FileText, ShieldAlert } from 'lucide-v
 import { ref, computed, watch } from 'vue';
 import Button from '@/Components/ui/button/Button.vue';
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal.vue';
+import MenuAcoes from '@/Components/MenuAcoes.vue';
 const props = defineProps({
     leis: {
         type: Object,
@@ -186,6 +187,13 @@ const navigateTo = (routeName, params = {}) => {
     }
     router.visit(route(routeName, params));
 };
+
+// Sem permissão a ação aparece desabilitada, com o motivo.
+const acoesLei = (lei) => [
+    { rotulo: 'Visualizar', icone: FileText, href: route('leis.show', lei.id) },
+    { rotulo: 'Editar lei', icone: Pencil, desabilitado: !props.can.edit, dica: props.can.edit ? '' : 'Sem permissão para editar', acao: () => navigateTo('leis.edit', lei.id) },
+    { rotulo: 'Excluir lei', icone: Trash2, variante: 'perigo', separador: true, desabilitado: !props.can.delete, dica: props.can.delete ? '' : 'Sem permissão para excluir', acao: () => openDeleteModal(lei) },
+];
 </script>
 <template>
     <Head :title="hasSearch ? `Busca: ${search} - Leis` : 'Gerenciar Leis'" />
@@ -331,49 +339,8 @@ const navigateTo = (routeName, params = {}) => {
                                             {{ formatDate(lei.created_at) }}
                                         </time>
                                     </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm">
-                                        <div class="flex justify-end gap-1">
-                                            <!-- Visualizar (todos podem) -->
-                                            <button
-                                                @click="router.visit(route('leis.show', lei.id))"
-                                                class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
-                                                title="Visualizar"
-                                            >
-                                                <FileText class="w-4 h-4" />
-                                            </button>
-                                            <!-- Editar -->
-                                            <button
-                                                v-if="can.edit"
-                                                @click="navigateTo('leis.edit', lei.id)"
-                                                class="p-2 text-cyan-600 hover:text-cyan-800 hover:bg-cyan-50 rounded-lg transition-all"
-                                                title="Editar"
-                                            >
-                                                <Pencil class="w-4 h-4" />
-                                            </button>
-                                            <span
-                                                v-else
-                                                class="p-2 text-gray-300 cursor-not-allowed"
-                                                title="Sem permissão para editar"
-                                            >
-                                                <Pencil class="w-4 h-4" />
-                                            </span>
-                                            <!-- Deletar -->
-                                            <button
-                                                v-if="can.delete"
-                                                @click="openDeleteModal(lei)"
-                                                class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all"
-                                                title="Excluir"
-                                            >
-                                                <Trash2 class="w-4 h-4" />
-                                            </button>
-                                            <span
-                                                v-else
-                                                class="p-2 text-gray-300 cursor-not-allowed"
-                                                title="Sem permissão para excluir"
-                                            >
-                                                <Trash2 class="w-4 h-4" />
-                                            </span>
-                                        </div>
+                                    <td class="whitespace-nowrap px-6 py-1.5 text-right text-sm">
+                                        <MenuAcoes :nome="lei.title" :itens="acoesLei(lei)" />
                                     </td>
                                 </tr>
                             </tbody>

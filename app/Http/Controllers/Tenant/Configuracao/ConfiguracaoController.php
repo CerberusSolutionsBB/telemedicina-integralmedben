@@ -399,9 +399,7 @@ class ConfiguracaoController extends Controller
             ]);
 
             return redirect()
-                ->route('pagina.show', [
-                    'tenant' => $tenantForm->tenant_id,
-                ])
+                ->route('pagina.secao', [$tenantForm->tenant_id, 'formularios'])
                 ->with('message', 'Data de expiração atualizada com sucesso.')
                 ->with('type', 'success');
 
@@ -467,7 +465,7 @@ class ConfiguracaoController extends Controller
             $detail->update(['configuracao' => $config]);
 
             return redirect()
-                ->route('pagina.show', $tenant->id)
+                ->route('pagina.secao', [$tenant->id, 'configuracao'])
                 ->with('message', 'Status Formulário Dinâmico atualizado com sucesso.')
                 ->with('type', 'success');
         } catch (\Throwable $e) {
@@ -496,7 +494,7 @@ class ConfiguracaoController extends Controller
             $detail->update(['configuracao' => $config]);
 
             return redirect()
-                ->route('pagina.show', $tenant->id)
+                ->route('pagina.secao', [$tenant->id, 'configuracao'])
                 ->with('message', 'Cartão de Paciente atualizado com sucesso.')
                 ->with('type', 'success');
         } catch (\Throwable $e) {
@@ -700,7 +698,7 @@ class ConfiguracaoController extends Controller
             }
 
             return redirect()
-                ->route('pagina.show', $tenant->id)
+                ->route('pagina.secao', [$tenant->id, 'telemedicina'])
                 ->with('message', 'Configuração de telemedicina atualizada com sucesso.')
                 ->with('type', 'success');
         } catch (\Throwable $e) {
@@ -745,7 +743,7 @@ class ConfiguracaoController extends Controller
             });
 
             return redirect()
-                ->route('pagina.show', $tenant->id)
+                ->route('pagina.secao', [$tenant->id, 'telemedicina'])
                 ->with('message', 'Vínculo e paciente removidos com sucesso.')
                 ->with('type', 'success');
         } catch (\Throwable $e) {
@@ -818,9 +816,7 @@ class ConfiguracaoController extends Controller
             $tenantForm->delete();
 
             return redirect()
-                ->route('pagina.show', [
-                    'tenant' => $tenantId,
-                ])
+                ->route('pagina.secao', [$tenantId, 'formularios'])
                 ->with('message', 'Formulário desvinculado com sucesso.')
                 ->with('type', 'success');
 

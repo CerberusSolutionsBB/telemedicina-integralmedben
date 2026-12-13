@@ -52,4 +52,12 @@ return [
         'link' => env('LINK_QRCODE'),
     ],
 
+    // Configurações > Versionamento: PRs mergeados do repositório.
+    // Sem token (repositório privado), a tela usa o histórico do git local.
+    'github' => [
+        'token' => env('GITHUB_TOKEN'),
+        'repo' => env('GITHUB_REPO', 'CerberusSolutionsBB/telemedicina-integralmedben'),
+        'branch' => env('GITHUB_BRANCH', 'main'),
+    ],
+
 ];

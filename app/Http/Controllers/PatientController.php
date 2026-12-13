@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Services\Tenant\PacienteDependentesSiprovService;
 use App\Services\Tenant\PacienteFamiliaresService;
 use App\Services\Tenant\PacientePlanoService;
+use App\Services\Tenant\PacienteTelemedicinaService;
 use App\Support\BeneficiarioPermissoes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -36,6 +37,7 @@ class PatientController extends Controller
         private PacientePlanoService $pacientePlanoService,
         private PacienteFamiliaresService $pacienteFamiliaresService,
         private PacienteDependentesSiprovService $pacienteDependentesSiprovService,
+        private PacienteTelemedicinaService $pacienteTelemedicinaService,
     ) {}
 
     public function index(Request $request)
@@ -192,9 +194,15 @@ class PatientController extends Controller
             return $redirect->with('error', 'Não foi possível registrar o plano na SIPROV; o paciente foi salvo sem vínculo de telemedicina. Detalhe: '.$erro);
         }
 
+        // TD Saúde: adesão do titular, dados do cliente e familiares do plano familiar.
+        // Falha aqui não impede o restante (dependentes SIPROV, SMS): só é avisada.
+        $avisoTd = ($erro = $this->pacienteTelemedicinaService->sincronizarPaciente(tenant('id'), $patient))
+            ? ' Não foi possível enviar à telemedicina (TD Saúde). Detalhe: '.$erro
+            : '';
+
         // Dependentes vão para o benefício do titular, então só depois do registro do plano.
         if ($removidos !== null && $erro = $this->pacienteDependentesSiprovService->enviar(tenant('id'), $patient, $removidos)) {
-            return $redirect->with('error', 'Os dependentes foram salvos, mas não foram enviados à SIPROV. Detalhe: '.$erro);
+            return $redirect->with('error', 'Os dependentes foram salvos, mas não foram enviados à SIPROV. Detalhe: '.$erro.$avisoTd);
         }
 
         // Confirmação do cadastro por SMS: só depois do plano registrado com sucesso.
@@ -202,11 +210,11 @@ class PatientController extends Controller
             $sms = $this->patientRegistrationSmsService->execute($patient, tenant('id'), $codPlano);
 
             if (! $sms['sent']) {
-                return $redirect->with('error', 'Beneficiário cadastrado, mas o SMS não foi enviado. Detalhe: '.($sms['error'] ?? 'erro desconhecido'));
+                return $redirect->with('error', 'Beneficiário cadastrado, mas o SMS não foi enviado. Detalhe: '.($sms['error'] ?? 'erro desconhecido').$avisoTd);
             }
         }
 
-        return $redirect;
+        return $avisoTd ? $redirect->with('error', 'Beneficiário salvo.'.$avisoTd) : $redirect;
     }
 
     /**

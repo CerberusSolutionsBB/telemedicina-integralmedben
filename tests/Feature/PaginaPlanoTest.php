@@ -46,7 +46,7 @@ class PaginaPlanoTest extends TestCase
             ],
         ]);
 
-        $response->assertRedirect(route('pagina.show', $this->tenant->id));
+        $response->assertRedirect(route('pagina.secao', [$this->tenant->id, 'planos']));
 
         $planos = TenantPlano::where('tenant_id', $this->tenant->id)->pluck('quantidade', 'cod_plano')->all();
 
@@ -64,7 +64,7 @@ class PaginaPlanoTest extends TestCase
                     ['cod_plano' => '331384', 'quantidade' => 1, 'valor' => null],
                 ],
             ])
-            ->assertRedirect(route('pagina.show', $this->tenant->id));
+            ->assertRedirect(route('pagina.secao', [$this->tenant->id, 'planos']));
 
         $valores = TenantPlano::where('tenant_id', $this->tenant->id)->pluck('valor', 'cod_plano')->all();
 
@@ -87,7 +87,7 @@ class PaginaPlanoTest extends TestCase
 
         $this->actingAs($this->user)
             ->put(route('pagina.configuracao.planos', $this->tenant->id), ['planos' => []])
-            ->assertRedirect(route('pagina.show', $this->tenant->id));
+            ->assertRedirect(route('pagina.secao', [$this->tenant->id, 'planos']));
 
         $this->assertSame(0, TenantPlano::where('tenant_id', $this->tenant->id)->count());
     }
@@ -190,7 +190,7 @@ class PaginaPlanoTest extends TestCase
 
         $this->actingAs($this->user)
             ->put(route('pagina.configuracao.planos.zerar', [$this->tenant->id, '331385']))
-            ->assertRedirect(route('pagina.show', $this->tenant->id));
+            ->assertRedirect(route('pagina.secao', [$this->tenant->id, 'planos']));
 
         $plano = TenantPlano::where('cod_plano', '331385')->sole();
         $this->assertSame(5, $plano->saldo);

@@ -38,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
             return new TelemedicinaService(
                 baseUrl: config('external_apis.telemedicina.base_url'),
                 apiKey: config('external_apis.telemedicina.api_key'),
+                options: config('external_apis.telemedicina', []),
             );
         });
 

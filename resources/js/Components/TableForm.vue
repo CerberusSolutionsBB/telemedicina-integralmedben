@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from "vue";
 import {
-    Pencil, Trash2, Eye, Globe, Lock, FileText, Calendar, User, Play,
+    Pencil, Trash2, Eye, Globe, Lock, FileText, Play,
     ExternalLink, Pause, Square, EyeOff
 } from "lucide-vue-next";
 import { router, usePage } from "@inertiajs/vue3";
@@ -13,6 +13,7 @@ import TableBody from "./ui/table/TableBody.vue";
 import TableCell from "./ui/table/TableCell.vue";
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal.vue';
 import ConfirmActionModal from '@/Components/ConfirmActionModal.vue';
+import MenuAcoes from '@/Components/MenuAcoes.vue';
 import { showToast } from '@/Utils/toast';
 
 const props = defineProps({
@@ -324,6 +325,28 @@ const truncate = (text, length = 50) => {
     if (!text) return "-";
     return text.length > length ? text.substring(0, length) + "..." : text;
 };
+
+const th = 'whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-gray-600';
+const badge = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold';
+
+const iniciais = (nome) => (nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+
+// Ações da linha, na ordem: consultar, editar, publicar/status, excluir.
+const acoesForm = (form) => [
+    { rotulo: 'Visualizar', icone: Eye, acao: () => viewForm(form) },
+    form.public_url && { rotulo: 'Abrir página pública', icone: ExternalLink, href: form.public_url, externo: true },
+    props.can.edit && { rotulo: 'Editar formulário', icone: Pencil, acao: () => editForm(form) },
+    props.can.toggleVisibility && {
+        rotulo: form.is_public ? 'Tornar privado' : 'Tornar público',
+        icone: form.is_public ? EyeOff : Globe,
+        separador: true,
+        acao: () => openVisibilityModal(form),
+    },
+    props.can.edit && canActivate(form) && { rotulo: 'Ativar formulário', icone: Play, variante: 'sucesso', acao: () => executeStatusChange(form, 'ativo') },
+    props.can.edit && canPause(form) && { rotulo: 'Pausar formulário', icone: Pause, acao: () => executeStatusChange(form, 'pausado') },
+    props.can.edit && canClose(form) && { rotulo: 'Encerrar formulário', icone: Square, acao: () => executeStatusChange(form, 'encerrado') },
+    props.can.delete && { rotulo: 'Excluir formulário', icone: Trash2, variante: 'perigo', separador: true, acao: () => openDeleteModal(form) },
+];
 </script>
 
 <template>
@@ -343,140 +366,95 @@ const truncate = (text, length = 50) => {
             confirm-text="Sim, Excluir" cancel-text="Cancelar" :is-processing="deleteModal.isProcessing"
             processing-text="Excluindo..." variant="danger" @close="closeDeleteModal" @confirm="confirmDelete" />
 
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead class="w-[80px] text-center">Código</TableHead>
-                    <TableHead>Título</TableHead>
-                    <TableHead class="w-[100px] text-center">Status</TableHead>
-                    <TableHead class="w-[100px] text-center">Visibilidade</TableHead>
-                    <TableHead class="w-[120px] text-center">Autor</TableHead>
-                    <TableHead class="w-[100px] text-center">Respostas</TableHead>
-                    <TableHead class="w-[240px] text-center">Ações</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                <TableRow v-for="form in forms.data" :key="form.id"
-                    :class="{ 'opacity-50 pointer-events-none': isProcessing(form.id) }">
-                    <TableCell class="font-medium text-center text-xs text-gray-500">
-                        {{ form.code ? form.code.substring(0, 8) + "..." : `#${form.id}` }}
-                    </TableCell>
+        <!-- Celular: um cartão por formulário -->
+        <ul class="divide-y divide-gray-200 md:hidden">
+            <li v-for="form in forms.data" :key="form.id" class="space-y-3 p-4"
+                :class="{ 'pointer-events-none opacity-60': isProcessing(form.id) }" :aria-busy="isProcessing(form.id)">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-gray-900">{{ form.title }}</p>
+                        <p v-if="form.description" class="mt-0.5 line-clamp-2 text-sm text-gray-600">{{ form.description }}</p>
+                    </div>
+                    <MenuAcoes class="-mr-2 -mt-2" :nome="form.title" :desabilitado="isProcessing(form.id)" :itens="acoesForm(form)" />
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span :class="[badge, STATUS_CONFIG[form.status]?.class]">
+                        <component :is="STATUS_CONFIG[form.status]?.icon" class="h-3 w-3" aria-hidden="true" />
+                        {{ STATUS_CONFIG[form.status]?.label ?? form.status }}
+                    </span>
+                    <span :class="[badge, form.is_public ? 'border-green-200 bg-green-50 text-green-700' : 'border-gray-200 bg-gray-50 text-gray-700']">
+                        <component :is="form.is_public ? Globe : Lock" class="h-3 w-3" aria-hidden="true" />
+                        {{ form.is_public ? 'Público' : 'Privado' }}
+                    </span>
+                </div>
+                <dl class="text-sm">
+                    <div class="min-w-0">
+                        <dt class="text-xs text-gray-500">Autor</dt>
+                        <dd class="truncate text-gray-900">{{ form.created_by || '—' }}</dd>
+                    </div>
+                </dl>
+            </li>
+        </ul>
 
-                    <TableCell>
-                        <div class="flex flex-col">
-                            <span class="font-medium text-gray-900">{{ truncate(form.title, 40) }}</span>
-                            <span class="text-xs text-gray-500 mt-0.5">{{ truncate(form.description, 60) }}</span>
-                        </div>
-                    </TableCell>
+        <!-- Computador: tabela -->
+        <div class="hidden overflow-x-auto md:block">
+            <Table>
+                <caption class="sr-only">Formulários</caption>
+                <TableHeader>
+                    <TableRow class="bg-gray-50">
+                        <TableHead :class="th">Formulário</TableHead>
+                        <TableHead :class="th">Status</TableHead>
+                        <TableHead :class="th">Visibilidade</TableHead>
+                        <TableHead :class="th">Autor</TableHead>
+                        <TableHead :class="[th, 'text-right']"><span class="sr-only">Ações</span></TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow v-for="form in forms.data" :key="form.id"
+                        class="transition-colors duration-150 hover:bg-gray-50 motion-reduce:transition-none"
+                        :class="{ 'pointer-events-none opacity-60': isProcessing(form.id) }" :aria-busy="isProcessing(form.id)">
+                        <TableCell class="min-w-[18rem] py-3">
+                            <p class="font-semibold text-gray-900">{{ form.title }}</p>
+                            <p v-if="form.description" class="mt-0.5 line-clamp-1 max-w-xl text-sm text-gray-600" :title="form.description">
+                                {{ form.description }}
+                            </p>
+                            <p class="mt-1 font-mono text-xs text-gray-500" :title="form.code">
+                                Cód. {{ form.code ? form.code.substring(0, 10) : form.id }}
+                            </p>
+                        </TableCell>
 
-                    <TableCell class="text-center">
-                        <span :class="[
-                            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold border',
-                            STATUS_CONFIG[form.status]?.class
-                        ]">
-                            <component :is="STATUS_CONFIG[form.status]?.icon" class="w-3 h-3" />
-                            {{ STATUS_CONFIG[form.status]?.label }}
-                        </span>
-                    </TableCell>
-
-                    <TableCell class="text-center">
-                        <div class="flex items-center justify-center gap-1.5">
-                            <Globe v-if="form.is_public" class="w-4 h-4 text-green-600" title="Público" />
-                            <Lock v-else class="w-4 h-4 text-gray-400" title="Privado" />
-                            <span class="text-xs text-gray-600">
-                                {{ form.is_public ? "Público" : "Privado" }}
+                        <TableCell class="whitespace-nowrap py-3">
+                            <span :class="[badge, STATUS_CONFIG[form.status]?.class]">
+                                <component :is="STATUS_CONFIG[form.status]?.icon" class="h-3 w-3" aria-hidden="true" />
+                                {{ STATUS_CONFIG[form.status]?.label ?? form.status }}
                             </span>
-                        </div>
-                    </TableCell>
+                        </TableCell>
 
-                    <TableCell class="text-center">
-                        <div v-if="form.created_by" class="flex items-center justify-center gap-1">
-                            <User class="w-3 h-3 text-gray-400" />
-                            <span class="text-sm text-gray-700">{{ form.created_by }}</span>
-                        </div>
-                        <span v-else class="text-sm text-gray-400">-</span>
-                    </TableCell>
+                        <TableCell class="whitespace-nowrap py-3">
+                            <span class="inline-flex items-center gap-1.5 text-sm" :class="form.is_public ? 'text-green-700' : 'text-gray-700'">
+                                <component :is="form.is_public ? Globe : Lock" class="h-4 w-4" aria-hidden="true" />
+                                {{ form.is_public ? 'Público' : 'Privado' }}
+                            </span>
+                        </TableCell>
 
-                    <TableCell class="text-center">
-                        <div class="flex items-center justify-center gap-1">
-                            <FileText class="w-3 h-3 text-gray-400" />
-                            <span class="text-sm font-medium text-gray-700">{{ form.responses_count || 0 }}</span>
-                        </div>
-                    </TableCell>
+                        <TableCell class="py-3">
+                            <div class="flex items-center gap-2">
+                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cyan-50 text-xs font-semibold text-cyan-700" aria-hidden="true">
+                                    {{ iniciais(form.created_by) }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="max-w-[12rem] truncate text-sm text-gray-900" :title="form.created_by">{{ form.created_by || '—' }}</p>
+                                    <p v-if="form.updated_at" class="whitespace-nowrap text-xs text-gray-500">Atualizado {{ form.updated_at.split(' ')[0] }}</p>
+                                </div>
+                            </div>
+                        </TableCell>
 
-
-                    <TableCell class="text-center">
-                        <div class="flex justify-center items-center gap-1">
-                            <!-- Visualizar Público -->
-
-
-                            <!-- Visualizar -->
-                            <button @click="viewForm(form)" :disabled="isProcessing(form.id)"
-                                class="p-1.5 rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors disabled:opacity-50"
-                                title="Visualizar">
-                                <Eye class="w-4 h-4" />
-                            </button>
-
-                            <!-- Editar -->
-                            <button v-if="can.edit" @click="editForm(form)" :disabled="isProcessing(form.id)"
-                                class="p-1.5 rounded-md text-cyan-600 hover:bg-cyan-50 hover:text-cyan-900 transition-colors disabled:opacity-50"
-                                title="Editar">
-                                <Pencil class="w-4 h-4" />
-                            </button>
-
-                            <!-- Toggle Visibilidade -->
-                            <button v-if="can.toggleVisibility" @click="openVisibilityModal(form)"
-                                :disabled="isProcessing(form.id)" :class="[
-                                    'p-1.5 rounded-md transition-colors disabled:opacity-50',
-                                    form.is_public
-                                        ? 'text-green-600 hover:bg-green-50 hover:text-green-900'
-                                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                                ]" :title="form.is_public ? 'Tornar privado' : 'Tornar público'">
-                                <EyeOff v-if="form.is_public" class="w-4 h-4" />
-                                <Globe v-else class="w-4 h-4" />
-                            </button>
-
-                            <!-- Ações de Status Dinâmicas -->
-                            <button v-if="canActivate(form) && can.edit" @click="executeStatusChange(form, 'ativo')"
-                                :disabled="isProcessing(form.id)"
-                                class="p-1.5 rounded-md text-green-600 hover:bg-green-50 hover:text-green-900 transition-colors disabled:opacity-50"
-                                title="Ativar formulário">
-                                <Play class="w-4 h-4" />
-                            </button>
-
-                            <button v-if="canPause(form) && can.edit" @click="executeStatusChange(form, 'pausado')"
-                                :disabled="isProcessing(form.id)"
-                                class="p-1.5 rounded-md text-yellow-600 hover:bg-yellow-50 hover:text-yellow-900 transition-colors disabled:opacity-50"
-                                title="Pausar formulário">
-                                <Pause class="w-4 h-4" />
-                            </button>
-
-                            <button v-if="canClose(form) && can.edit" @click="executeStatusChange(form, 'encerrado')"
-                                :disabled="isProcessing(form.id)"
-                                class="p-1.5 rounded-md text-orange-600 hover:bg-orange-50 hover:text-orange-900 transition-colors disabled:opacity-50"
-                                title="Encerrar formulário">
-                                <Square class="w-4 h-4" />
-                            </button>
-
-                            <!-- Excluir -->
-                            <button v-if="can.delete" @click="openDeleteModal(form)" :disabled="isProcessing(form.id)"
-                                class="p-1.5 rounded-md text-red-600 hover:bg-red-50 hover:text-red-900 transition-colors disabled:opacity-50"
-                                title="Excluir">
-                                <Trash2 class="w-4 h-4" />
-                            </button>
-                        </div>
-                    </TableCell>
-                </TableRow>
-
-                <TableRow v-if="!forms.data || forms.data.length === 0">
-                    <TableCell colspan="8" class="text-center py-8 text-gray-500">
-                        <div class="flex flex-col items-center gap-2">
-                            <FileText class="w-8 h-8 text-gray-300" />
-                            <span>Nenhum formulário encontrado.</span>
-                        </div>
-                    </TableCell>
-                </TableRow>
-            </TableBody>
-        </Table>
+                        <TableCell class="py-1.5 text-right">
+                            <MenuAcoes :nome="form.title" :desabilitado="isProcessing(form.id)" :itens="acoesForm(form)" />
+                        </TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+        </div>
     </div>
 </template>

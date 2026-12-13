@@ -88,36 +88,231 @@
  * Tema escuro do painel: base para as telas que ainda usam cores fixas
  * (bg-white, text-gray-*, border-gray-*). :where() mantém a especificidade
  * da classe original, então variantes dark: escritas nas telas continuam valendo.
+ * Estados hover:/focus: usam `.dark` (um nível acima): o Tailwind gera as variantes
+ * no fim do CSS e, com a mesma especificidade, elas venceriam o remapeamento.
  */
 :where(.dark) { color-scheme: dark; }
 :where(.dark) body { background-color: theme("colors.gray.950"); }
-
 :where(.dark) .bg-white { background-color: theme("colors.gray.900"); }
 :where(.dark) .bg-gray-50 { background-color: theme("colors.gray.800 / 50%"); }
 :where(.dark) .bg-gray-100 { background-color: theme("colors.gray.800"); }
 :where(.dark) .bg-gray-50\/50 { background-color: theme("colors.gray.800 / 30%"); }
 :where(.dark) .bg-cyan-50 { background-color: theme("colors.cyan.950 / 60%"); }
-
-:where(.dark) .text-gray-900,
-:where(.dark) .text-gray-800 { color: theme("colors.gray.100"); }
+:where(.dark) .text-gray-900, :where(.dark) .text-gray-800 { color: theme("colors.gray.100"); }
 :where(.dark) .text-gray-700 { color: theme("colors.gray.200"); }
 :where(.dark) .text-gray-600 { color: theme("colors.gray.300"); }
 :where(.dark) .text-gray-500 { color: theme("colors.gray.400"); }
-:where(.dark) .text-cyan-700,
-:where(.dark) .text-cyan-800 { color: theme("colors.cyan.300"); }
-
-:where(.dark) .border-gray-100,
-:where(.dark) .border-gray-200 { border-color: theme("colors.gray.800"); }
+:where(.dark) .text-cyan-700, :where(.dark) .text-cyan-800 { color: theme("colors.cyan.300"); }
+:where(.dark) .border-gray-100, :where(.dark) .border-gray-200 { border-color: theme("colors.gray.800"); }
 :where(.dark) .border-gray-300 { border-color: theme("colors.gray.700"); }
-:where(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
-:where(.dark) .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: theme("colors.gray.800"); }
-
-:where(.dark) .hover\:bg-gray-50:hover,
-:where(.dark) .hover\:bg-gray-100:hover { background-color: theme("colors.gray.800"); }
-:where(.dark) .hover\:text-gray-900:hover { color: theme("colors.white"); }
-
+:where(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]), :where(.dark) .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: theme("colors.gray.800"); }
+.dark .hover\:bg-gray-50:hover, .dark .hover\:bg-gray-100:hover { background-color: theme("colors.gray.800"); }
+.dark .hover\:text-gray-900:hover { color: theme("colors.white"); }
 :where(.dark) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   background-color: theme("colors.gray.900");
   border-color: theme("colors.gray.700");
   color: theme("colors.gray.100");
 }
+
+/*
+ * Tema escuro — cores de status (badges, avisos, cards): fundos claros viram tom
+ * escuro translúcido, bordas escurecem e textos escuros clareiam. Gerado para
+ * todas as cores; variantes dark: escritas nas telas continuam valendo.
+ */
+:where(.dark) .bg-red-50 { background-color: theme("colors.red.950 / 50%"); }
+:where(.dark) .bg-red-100 { background-color: theme("colors.red.900 / 40%"); }
+:where(.dark) .bg-red-200 { background-color: theme("colors.red.900 / 60%"); }
+.dark .hover\:bg-red-50:hover { background-color: theme("colors.red.900 / 40%"); }
+.dark .hover\:bg-red-100:hover { background-color: theme("colors.red.900 / 50%"); }
+:where(.dark) .border-red-100, :where(.dark) .border-red-200 { border-color: theme("colors.red.900"); }
+:where(.dark) .border-red-300, .dark .hover\:border-red-300:hover { border-color: theme("colors.red.700"); }
+:where(.dark) .text-red-700, :where(.dark) .text-red-800 { color: theme("colors.red.300"); }
+:where(.dark) .text-red-900, .dark .hover\:text-red-900:hover { color: theme("colors.red.200"); }
+.dark .hover\:text-red-700:hover, .dark .hover\:text-red-800:hover { color: theme("colors.red.200"); }
+:where(.dark) .bg-orange-50 { background-color: theme("colors.orange.950 / 50%"); }
+:where(.dark) .bg-orange-100 { background-color: theme("colors.orange.900 / 40%"); }
+:where(.dark) .bg-orange-200 { background-color: theme("colors.orange.900 / 60%"); }
+.dark .hover\:bg-orange-50:hover { background-color: theme("colors.orange.900 / 40%"); }
+.dark .hover\:bg-orange-100:hover { background-color: theme("colors.orange.900 / 50%"); }
+:where(.dark) .border-orange-100, :where(.dark) .border-orange-200 { border-color: theme("colors.orange.900"); }
+:where(.dark) .border-orange-300, .dark .hover\:border-orange-300:hover { border-color: theme("colors.orange.700"); }
+:where(.dark) .text-orange-700, :where(.dark) .text-orange-800 { color: theme("colors.orange.300"); }
+:where(.dark) .text-orange-900, .dark .hover\:text-orange-900:hover { color: theme("colors.orange.200"); }
+.dark .hover\:text-orange-700:hover, .dark .hover\:text-orange-800:hover { color: theme("colors.orange.200"); }
+:where(.dark) .bg-amber-50 { background-color: theme("colors.amber.950 / 50%"); }
+:where(.dark) .bg-amber-100 { background-color: theme("colors.amber.900 / 40%"); }
+:where(.dark) .bg-amber-200 { background-color: theme("colors.amber.900 / 60%"); }
+.dark .hover\:bg-amber-50:hover { background-color: theme("colors.amber.900 / 40%"); }
+.dark .hover\:bg-amber-100:hover { background-color: theme("colors.amber.900 / 50%"); }
+:where(.dark) .border-amber-100, :where(.dark) .border-amber-200 { border-color: theme("colors.amber.900"); }
+:where(.dark) .border-amber-300, .dark .hover\:border-amber-300:hover { border-color: theme("colors.amber.700"); }
+:where(.dark) .text-amber-700, :where(.dark) .text-amber-800 { color: theme("colors.amber.300"); }
+:where(.dark) .text-amber-900, .dark .hover\:text-amber-900:hover { color: theme("colors.amber.200"); }
+.dark .hover\:text-amber-700:hover, .dark .hover\:text-amber-800:hover { color: theme("colors.amber.200"); }
+:where(.dark) .bg-yellow-50 { background-color: theme("colors.yellow.950 / 50%"); }
+:where(.dark) .bg-yellow-100 { background-color: theme("colors.yellow.900 / 40%"); }
+:where(.dark) .bg-yellow-200 { background-color: theme("colors.yellow.900 / 60%"); }
+.dark .hover\:bg-yellow-50:hover { background-color: theme("colors.yellow.900 / 40%"); }
+.dark .hover\:bg-yellow-100:hover { background-color: theme("colors.yellow.900 / 50%"); }
+:where(.dark) .border-yellow-100, :where(.dark) .border-yellow-200 { border-color: theme("colors.yellow.900"); }
+:where(.dark) .border-yellow-300, .dark .hover\:border-yellow-300:hover { border-color: theme("colors.yellow.700"); }
+:where(.dark) .text-yellow-700, :where(.dark) .text-yellow-800 { color: theme("colors.yellow.300"); }
+:where(.dark) .text-yellow-900, .dark .hover\:text-yellow-900:hover { color: theme("colors.yellow.200"); }
+.dark .hover\:text-yellow-700:hover, .dark .hover\:text-yellow-800:hover { color: theme("colors.yellow.200"); }
+:where(.dark) .bg-lime-50 { background-color: theme("colors.lime.950 / 50%"); }
+:where(.dark) .bg-lime-100 { background-color: theme("colors.lime.900 / 40%"); }
+:where(.dark) .bg-lime-200 { background-color: theme("colors.lime.900 / 60%"); }
+.dark .hover\:bg-lime-50:hover { background-color: theme("colors.lime.900 / 40%"); }
+.dark .hover\:bg-lime-100:hover { background-color: theme("colors.lime.900 / 50%"); }
+:where(.dark) .border-lime-100, :where(.dark) .border-lime-200 { border-color: theme("colors.lime.900"); }
+:where(.dark) .border-lime-300, .dark .hover\:border-lime-300:hover { border-color: theme("colors.lime.700"); }
+:where(.dark) .text-lime-700, :where(.dark) .text-lime-800 { color: theme("colors.lime.300"); }
+:where(.dark) .text-lime-900, .dark .hover\:text-lime-900:hover { color: theme("colors.lime.200"); }
+.dark .hover\:text-lime-700:hover, .dark .hover\:text-lime-800:hover { color: theme("colors.lime.200"); }
+:where(.dark) .bg-green-50 { background-color: theme("colors.green.950 / 50%"); }
+:where(.dark) .bg-green-100 { background-color: theme("colors.green.900 / 40%"); }
+:where(.dark) .bg-green-200 { background-color: theme("colors.green.900 / 60%"); }
+.dark .hover\:bg-green-50:hover { background-color: theme("colors.green.900 / 40%"); }
+.dark .hover\:bg-green-100:hover { background-color: theme("colors.green.900 / 50%"); }
+:where(.dark) .border-green-100, :where(.dark) .border-green-200 { border-color: theme("colors.green.900"); }
+:where(.dark) .border-green-300, .dark .hover\:border-green-300:hover { border-color: theme("colors.green.700"); }
+:where(.dark) .text-green-700, :where(.dark) .text-green-800 { color: theme("colors.green.300"); }
+:where(.dark) .text-green-900, .dark .hover\:text-green-900:hover { color: theme("colors.green.200"); }
+.dark .hover\:text-green-700:hover, .dark .hover\:text-green-800:hover { color: theme("colors.green.200"); }
+:where(.dark) .bg-emerald-50 { background-color: theme("colors.emerald.950 / 50%"); }
+:where(.dark) .bg-emerald-100 { background-color: theme("colors.emerald.900 / 40%"); }
+:where(.dark) .bg-emerald-200 { background-color: theme("colors.emerald.900 / 60%"); }
+.dark .hover\:bg-emerald-50:hover { background-color: theme("colors.emerald.900 / 40%"); }
+.dark .hover\:bg-emerald-100:hover { background-color: theme("colors.emerald.900 / 50%"); }
+:where(.dark) .border-emerald-100, :where(.dark) .border-emerald-200 { border-color: theme("colors.emerald.900"); }
+:where(.dark) .border-emerald-300, .dark .hover\:border-emerald-300:hover { border-color: theme("colors.emerald.700"); }
+:where(.dark) .text-emerald-700, :where(.dark) .text-emerald-800 { color: theme("colors.emerald.300"); }
+:where(.dark) .text-emerald-900, .dark .hover\:text-emerald-900:hover { color: theme("colors.emerald.200"); }
+.dark .hover\:text-emerald-700:hover, .dark .hover\:text-emerald-800:hover { color: theme("colors.emerald.200"); }
+:where(.dark) .bg-teal-50 { background-color: theme("colors.teal.950 / 50%"); }
+:where(.dark) .bg-teal-100 { background-color: theme("colors.teal.900 / 40%"); }
+:where(.dark) .bg-teal-200 { background-color: theme("colors.teal.900 / 60%"); }
+.dark .hover\:bg-teal-50:hover { background-color: theme("colors.teal.900 / 40%"); }
+.dark .hover\:bg-teal-100:hover { background-color: theme("colors.teal.900 / 50%"); }
+:where(.dark) .border-teal-100, :where(.dark) .border-teal-200 { border-color: theme("colors.teal.900"); }
+:where(.dark) .border-teal-300, .dark .hover\:border-teal-300:hover { border-color: theme("colors.teal.700"); }
+:where(.dark) .text-teal-700, :where(.dark) .text-teal-800 { color: theme("colors.teal.300"); }
+:where(.dark) .text-teal-900, .dark .hover\:text-teal-900:hover { color: theme("colors.teal.200"); }
+.dark .hover\:text-teal-700:hover, .dark .hover\:text-teal-800:hover { color: theme("colors.teal.200"); }
+:where(.dark) .bg-cyan-100 { background-color: theme("colors.cyan.900 / 40%"); }
+:where(.dark) .bg-cyan-200 { background-color: theme("colors.cyan.900 / 60%"); }
+.dark .hover\:bg-cyan-50:hover { background-color: theme("colors.cyan.900 / 40%"); }
+.dark .hover\:bg-cyan-100:hover { background-color: theme("colors.cyan.900 / 50%"); }
+:where(.dark) .border-cyan-100, :where(.dark) .border-cyan-200 { border-color: theme("colors.cyan.900"); }
+:where(.dark) .border-cyan-300, .dark .hover\:border-cyan-300:hover { border-color: theme("colors.cyan.700"); }
+:where(.dark) .text-cyan-900, .dark .hover\:text-cyan-900:hover { color: theme("colors.cyan.200"); }
+.dark .hover\:text-cyan-700:hover, .dark .hover\:text-cyan-800:hover { color: theme("colors.cyan.200"); }
+:where(.dark) .bg-sky-50 { background-color: theme("colors.sky.950 / 50%"); }
+:where(.dark) .bg-sky-100 { background-color: theme("colors.sky.900 / 40%"); }
+:where(.dark) .bg-sky-200 { background-color: theme("colors.sky.900 / 60%"); }
+.dark .hover\:bg-sky-50:hover { background-color: theme("colors.sky.900 / 40%"); }
+.dark .hover\:bg-sky-100:hover { background-color: theme("colors.sky.900 / 50%"); }
+:where(.dark) .border-sky-100, :where(.dark) .border-sky-200 { border-color: theme("colors.sky.900"); }
+:where(.dark) .border-sky-300, .dark .hover\:border-sky-300:hover { border-color: theme("colors.sky.700"); }
+:where(.dark) .text-sky-700, :where(.dark) .text-sky-800 { color: theme("colors.sky.300"); }
+:where(.dark) .text-sky-900, .dark .hover\:text-sky-900:hover { color: theme("colors.sky.200"); }
+.dark .hover\:text-sky-700:hover, .dark .hover\:text-sky-800:hover { color: theme("colors.sky.200"); }
+:where(.dark) .bg-blue-50 { background-color: theme("colors.blue.950 / 50%"); }
+:where(.dark) .bg-blue-100 { background-color: theme("colors.blue.900 / 40%"); }
+:where(.dark) .bg-blue-200 { background-color: theme("colors.blue.900 / 60%"); }
+.dark .hover\:bg-blue-50:hover { background-color: theme("colors.blue.900 / 40%"); }
+.dark .hover\:bg-blue-100:hover { background-color: theme("colors.blue.900 / 50%"); }
+:where(.dark) .border-blue-100, :where(.dark) .border-blue-200 { border-color: theme("colors.blue.900"); }
+:where(.dark) .border-blue-300, .dark .hover\:border-blue-300:hover { border-color: theme("colors.blue.700"); }
+:where(.dark) .text-blue-700, :where(.dark) .text-blue-800 { color: theme("colors.blue.300"); }
+:where(.dark) .text-blue-900, .dark .hover\:text-blue-900:hover { color: theme("colors.blue.200"); }
+.dark .hover\:text-blue-700:hover, .dark .hover\:text-blue-800:hover { color: theme("colors.blue.200"); }
+:where(.dark) .bg-indigo-50 { background-color: theme("colors.indigo.950 / 50%"); }
+:where(.dark) .bg-indigo-100 { background-color: theme("colors.indigo.900 / 40%"); }
+:where(.dark) .bg-indigo-200 { background-color: theme("colors.indigo.900 / 60%"); }
+.dark .hover\:bg-indigo-50:hover { background-color: theme("colors.indigo.900 / 40%"); }
+.dark .hover\:bg-indigo-100:hover { background-color: theme("colors.indigo.900 / 50%"); }
+:where(.dark) .border-indigo-100, :where(.dark) .border-indigo-200 { border-color: theme("colors.indigo.900"); }
+:where(.dark) .border-indigo-300, .dark .hover\:border-indigo-300:hover { border-color: theme("colors.indigo.700"); }
+:where(.dark) .text-indigo-700, :where(.dark) .text-indigo-800 { color: theme("colors.indigo.300"); }
+:where(.dark) .text-indigo-900, .dark .hover\:text-indigo-900:hover { color: theme("colors.indigo.200"); }
+.dark .hover\:text-indigo-700:hover, .dark .hover\:text-indigo-800:hover { color: theme("colors.indigo.200"); }
+:where(.dark) .bg-violet-50 { background-color: theme("colors.violet.950 / 50%"); }
+:where(.dark) .bg-violet-100 { background-color: theme("colors.violet.900 / 40%"); }
+:where(.dark) .bg-violet-200 { background-color: theme("colors.violet.900 / 60%"); }
+.dark .hover\:bg-violet-50:hover { background-color: theme("colors.violet.900 / 40%"); }
+.dark .hover\:bg-violet-100:hover { background-color: theme("colors.violet.900 / 50%"); }
+:where(.dark) .border-violet-100, :where(.dark) .border-violet-200 { border-color: theme("colors.violet.900"); }
+:where(.dark) .border-violet-300, .dark .hover\:border-violet-300:hover { border-color: theme("colors.violet.700"); }
+:where(.dark) .text-violet-700, :where(.dark) .text-violet-800 { color: theme("colors.violet.300"); }
+:where(.dark) .text-violet-900, .dark .hover\:text-violet-900:hover { color: theme("colors.violet.200"); }
+.dark .hover\:text-violet-700:hover, .dark .hover\:text-violet-800:hover { color: theme("colors.violet.200"); }
+:where(.dark) .bg-purple-50 { background-color: theme("colors.purple.950 / 50%"); }
+:where(.dark) .bg-purple-100 { background-color: theme("colors.purple.900 / 40%"); }
+:where(.dark) .bg-purple-200 { background-color: theme("colors.purple.900 / 60%"); }
+.dark .hover\:bg-purple-50:hover { background-color: theme("colors.purple.900 / 40%"); }
+.dark .hover\:bg-purple-100:hover { background-color: theme("colors.purple.900 / 50%"); }
+:where(.dark) .border-purple-100, :where(.dark) .border-purple-200 { border-color: theme("colors.purple.900"); }
+:where(.dark) .border-purple-300, .dark .hover\:border-purple-300:hover { border-color: theme("colors.purple.700"); }
+:where(.dark) .text-purple-700, :where(.dark) .text-purple-800 { color: theme("colors.purple.300"); }
+:where(.dark) .text-purple-900, .dark .hover\:text-purple-900:hover { color: theme("colors.purple.200"); }
+.dark .hover\:text-purple-700:hover, .dark .hover\:text-purple-800:hover { color: theme("colors.purple.200"); }
+:where(.dark) .bg-fuchsia-50 { background-color: theme("colors.fuchsia.950 / 50%"); }
+:where(.dark) .bg-fuchsia-100 { background-color: theme("colors.fuchsia.900 / 40%"); }
+:where(.dark) .bg-fuchsia-200 { background-color: theme("colors.fuchsia.900 / 60%"); }
+.dark .hover\:bg-fuchsia-50:hover { background-color: theme("colors.fuchsia.900 / 40%"); }
+.dark .hover\:bg-fuchsia-100:hover { background-color: theme("colors.fuchsia.900 / 50%"); }
+:where(.dark) .border-fuchsia-100, :where(.dark) .border-fuchsia-200 { border-color: theme("colors.fuchsia.900"); }
+:where(.dark) .border-fuchsia-300, .dark .hover\:border-fuchsia-300:hover { border-color: theme("colors.fuchsia.700"); }
+:where(.dark) .text-fuchsia-700, :where(.dark) .text-fuchsia-800 { color: theme("colors.fuchsia.300"); }
+:where(.dark) .text-fuchsia-900, .dark .hover\:text-fuchsia-900:hover { color: theme("colors.fuchsia.200"); }
+.dark .hover\:text-fuchsia-700:hover, .dark .hover\:text-fuchsia-800:hover { color: theme("colors.fuchsia.200"); }
+:where(.dark) .bg-pink-50 { background-color: theme("colors.pink.950 / 50%"); }
+:where(.dark) .bg-pink-100 { background-color: theme("colors.pink.900 / 40%"); }
+:where(.dark) .bg-pink-200 { background-color: theme("colors.pink.900 / 60%"); }
+.dark .hover\:bg-pink-50:hover { background-color: theme("colors.pink.900 / 40%"); }
+.dark .hover\:bg-pink-100:hover { background-color: theme("colors.pink.900 / 50%"); }
+:where(.dark) .border-pink-100, :where(.dark) .border-pink-200 { border-color: theme("colors.pink.900"); }
+:where(.dark) .border-pink-300, .dark .hover\:border-pink-300:hover { border-color: theme("colors.pink.700"); }
+:where(.dark) .text-pink-700, :where(.dark) .text-pink-800 { color: theme("colors.pink.300"); }
+:where(.dark) .text-pink-900, .dark .hover\:text-pink-900:hover { color: theme("colors.pink.200"); }
+.dark .hover\:text-pink-700:hover, .dark .hover\:text-pink-800:hover { color: theme("colors.pink.200"); }
+:where(.dark) .bg-rose-50 { background-color: theme("colors.rose.950 / 50%"); }
+:where(.dark) .bg-rose-100 { background-color: theme("colors.rose.900 / 40%"); }
+:where(.dark) .bg-rose-200 { background-color: theme("colors.rose.900 / 60%"); }
+.dark .hover\:bg-rose-50:hover { background-color: theme("colors.rose.900 / 40%"); }
+.dark .hover\:bg-rose-100:hover { background-color: theme("colors.rose.900 / 50%"); }
+:where(.dark) .border-rose-100, :where(.dark) .border-rose-200 { border-color: theme("colors.rose.900"); }
+:where(.dark) .border-rose-300, .dark .hover\:border-rose-300:hover { border-color: theme("colors.rose.700"); }
+:where(.dark) .text-rose-700, :where(.dark) .text-rose-800 { color: theme("colors.rose.300"); }
+:where(.dark) .text-rose-900, .dark .hover\:text-rose-900:hover { color: theme("colors.rose.200"); }
+.dark .hover\:text-rose-700:hover, .dark .hover\:text-rose-800:hover { color: theme("colors.rose.200"); }
+
+/* Tema escuro — neutros que faltavam (slate segue o gray; trilhas/skeletons bg-gray-200). */
+:where(.dark) .bg-slate-50 { background-color: theme("colors.gray.800 / 50%"); }
+:where(.dark) .bg-slate-100, :where(.dark) .bg-gray-200, :where(.dark) .bg-slate-200 { background-color: theme("colors.gray.700"); }
+:where(.dark) .bg-gray-50\/70, :where(.dark) .bg-gray-50\/80 { background-color: theme("colors.gray.800 / 40%"); }
+.dark .hover\:bg-gray-50\/50:hover, .dark .hover\:bg-gray-200:hover, .dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover { background-color: theme("colors.gray.800"); }
+:where(.dark) .text-slate-900, :where(.dark) .text-slate-800, :where(.dark) .text-black { color: theme("colors.gray.100"); }
+:where(.dark) .text-slate-700 { color: theme("colors.gray.200"); }
+:where(.dark) .text-slate-600 { color: theme("colors.gray.300"); }
+:where(.dark) .text-slate-500 { color: theme("colors.gray.400"); }
+.dark .hover\:text-gray-700:hover, .dark .hover\:text-gray-800:hover { color: theme("colors.gray.200"); }
+:where(.dark) .border-slate-100, :where(.dark) .border-slate-200 { border-color: theme("colors.gray.800"); }
+:where(.dark) .border-slate-300, .dark .hover\:border-gray-300:hover { border-color: theme("colors.gray.600"); }
+:where(.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]), :where(.dark) .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: theme("colors.gray.800"); }
+
+/* Tema escuro — variantes com opacidade e estados que faltavam. */
+:where(.dark) .bg-red-50\/40, :where(.dark) .bg-red-50\/80 { background-color: theme("colors.red.950 / 40%"); }
+:where(.dark) .bg-amber-50\/80 { background-color: theme("colors.amber.950 / 40%"); }
+:where(.dark) .bg-blue-50\/80 { background-color: theme("colors.blue.950 / 40%"); }
+:where(.dark) .bg-cyan-50\/40, :where(.dark) .bg-cyan-50\/50, :where(.dark) .bg-cyan-50\/60, .dark .hover\:bg-cyan-50\/30:hover { background-color: theme("colors.cyan.950 / 40%"); }
+.dark .hover\:bg-cyan-200:hover { background-color: theme("colors.cyan.900 / 70%"); }
+.dark .hover\:bg-red-200:hover { background-color: theme("colors.red.900 / 70%"); }
+:where(.dark) .bg-white\/60, .dark .hover\:bg-white\/70:hover { background-color: theme("colors.gray.800 / 60%"); }
+.dark .hover\:bg-white:hover, .dark .focus\:bg-gray-50:focus, .dark .focus\:bg-gray-100:focus { background-color: theme("colors.gray.800"); }
+.dark .hover\:border-gray-200:hover, .dark .focus\:border-gray-300:focus { border-color: theme("colors.gray.700"); }
+.dark .group:hover .group-hover\:text-cyan-700 { color: theme("colors.cyan.300"); }
+:where(.dark) .bg-green-50\/30 { background-color: theme("colors.green.950 / 30%"); }
+:where(.dark) .bg-cyan-50\/70 { background-color: theme("colors.cyan.950 / 50%"); }
+.dark .hover\:border-green-200:hover, .dark .hover\:border-cyan-200:hover, .dark .hover\:border-red-200:hover { border-color: theme("colors.gray.600"); }

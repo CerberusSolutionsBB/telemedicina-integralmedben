@@ -1,6 +1,7 @@
 <script setup>
 import { Pencil, Trash2 } from "lucide-vue-next";
 import { Link } from "@inertiajs/vue3";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import {
   Table,
   TableBody,
@@ -75,17 +76,14 @@ const getAnswer = (patient, questionId) => {
             {{ formatDate(patient.created_at) }}
           </TableCell>
 
-          <TableCell class="text-center">
-            <div class="flex gap-3 justify-center">
-              <Pencil
-                class="w-4 h-4 cursor-pointer hover:text-cyan-600"
-                @click="emit('edit-patient', patient)"
-              />
-              <Trash2
-                class="w-4 h-4 cursor-pointer hover:text-red-600"
-                @click="emit('delete-patient', patient)"
-              />
-            </div>
+          <TableCell class="py-1.5 text-center">
+            <MenuAcoes
+              :nome="`CPF ${patient.cpf}`"
+              :itens="[
+                { rotulo: 'Editar paciente', icone: Pencil, acao: () => emit('edit-patient', patient) },
+                { rotulo: 'Excluir paciente', icone: Trash2, variante: 'perigo', separador: true, acao: () => emit('delete-patient', patient) },
+              ]"
+            />
           </TableCell>
         </TableRow>
       </TableBody>

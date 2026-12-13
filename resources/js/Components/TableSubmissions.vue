@@ -92,9 +92,12 @@ const getAnswer = (submission, questionId) => {
               <a
                 :href="route('form_submissions.pdf', submission.id)"
                 target="_blank"
-                class="inline-block"
+                rel="noopener"
+                aria-label="Gerar PDF da resposta (abre em nova aba)"
+                title="Gerar PDF"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-700 transition-colors duration-150 hover:bg-gray-100 hover:text-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 motion-reduce:transition-none"
               >
-                <FileText class="w-5 h-5 cursor-pointer hover:text-green-600" />
+                <FileText class="h-5 w-5" aria-hidden="true" />
               </a>
             </div>
           </TableCell>

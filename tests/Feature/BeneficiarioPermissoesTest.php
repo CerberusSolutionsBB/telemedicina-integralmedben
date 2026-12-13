@@ -42,7 +42,7 @@ class BeneficiarioPermissoesTest extends TestCase
 
         $this->actingAs($this->admin)
             ->put($this->rota(), ['create' => true, 'edit' => false, 'delete' => true, 'status' => true])
-            ->assertRedirect(route('pagina.show', $this->tenant->id))
+            ->assertRedirect(route('pagina.secao', [$this->tenant->id, 'beneficiario']))
             ->assertSessionHasNoErrors();
 
         $this->assertSame(

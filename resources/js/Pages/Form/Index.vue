@@ -1,10 +1,10 @@
 <script setup>
 import { ref, watch, computed } from "vue";
-import { Head, router } from "@inertiajs/vue3";
-import { Button } from "@/Components/ui/button";
+import { Head, Link, router } from "@inertiajs/vue3";
+import { AlertTriangle, FileText, Home, Info, Plus, Search, X } from "lucide-vue-next";
+import Breadcrumb from "@/Components/Breadcrumb.vue";
 import CentralAdminLayout from "@/Layouts/CentralAdminLayout.vue";
 import TableForm from "@/Components/TableForm.vue";
-import QuestionDialog from "@/Components/QuestionDialog.vue";
 import { showToast } from '@/Utils/toast';
 
 const props = defineProps({
@@ -39,12 +39,6 @@ const props = defineProps({
 const search = ref(props.filters.search || '');
 const status = ref(props.filters.status || '');
 let searchTimeout = null;
-
-// ==========================================
-// ESTADO DOS DIALOGS
-// ==========================================
-const openFormDialog = ref(false);
-const selectedForm = ref(null);
 
 // ==========================================
 // ESTADO DE PROCESSAMENTO (loading states)
@@ -113,10 +107,6 @@ const inactiveByStatus = computed(() => {
 // ==========================================
 // MÉTODOS DE NAVEGAÇÃO
 // ==========================================
-
-const openCreateFormDialog = () => {
-    router.visit(route('forms.create'));
-};
 
 const openEditFormDialog = (form) => {
     router.visit(route("forms.edit", form.id));
@@ -213,137 +203,143 @@ watch([search, status], ([newSearch, newStatus], [oldSearch, oldStatus]) => {
     }
 });
 
+const temFiltros = computed(() => !!(search.value || status.value));
+
+// Os dois campos mudam juntos: o watch dispara uma única busca.
 const clearFilters = () => {
     search.value = '';
     status.value = '';
-    applyFilters();
 };
+
+const total = computed(() => props.forms.total ?? props.forms.data?.length ?? 0);
+
+const breadcrumb = [
+    { label: 'Início', href: route('dashboard'), icon: Home },
+    { label: 'Formulários', href: null },
+];
+
+const foco = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900';
+const campo = 'min-h-11 w-full rounded-lg border border-gray-300 bg-white text-base text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 sm:text-sm';
 </script>
 
 <template>
-
     <Head title="Formulários" />
 
     <CentralAdminLayout>
-        <!-- Header -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <Breadcrumb :items="breadcrumb" />
+
+        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold">Formulários</h1>
-                <p v-if="can.manage" class="text-sm text-gray-500 mt-1">
-                    Visualizando todos os formulários (Modo Admin)
+                <h1 class="text-xl font-bold text-gray-900 sm:text-2xl">Formulários</h1>
+                <p class="mt-1 text-sm text-gray-600">
+                    Crie e acompanhe os formulários de cadastro.
+                    <span v-if="can.manage" class="whitespace-nowrap">Você vê os formulários de todos os autores.</span>
                 </p>
             </div>
-            <Button v-if="can.create" variant="primary" @click="openCreateFormDialog">
-                Adicionar
-            </Button>
+            <Link v-if="can.create" :href="route('forms.create')"
+                :class="['inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-cyan-700 motion-reduce:transition-none', foco]">
+                <Plus class="h-4 w-4" aria-hidden="true" />
+                Novo formulário
+            </Link>
         </div>
 
-        <!-- Alerta Informativo: Regras de Status -->
-        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4 rounded-r-lg">
-            <div class="flex">
-                <div class="flex-shrink-0">
-                    <svg class="h-5 w-5 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd"
-                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                            clip-rule="evenodd" />
-                    </svg>
-                </div>
-                <div class="ml-3">
-                    <p class="text-sm text-blue-800">
-                        <span class="font-bold">Importante:</span>
-                        Apenas formulários com status
-                        <span class="font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">ATIVO</span>
-                        podem receber respostas. Formulários em
-                        <span class="text-gray-600">rascunho</span>,
-                        <span class="text-yellow-600">pausados</span> ou
-                        <span class="text-red-600">encerrados</span>
-                        não são acessíveis ao público.
-                    </p>
+        <div class="w-full space-y-4">
+            <!-- Regra de status: curta, sempre visível -->
+            <p class="flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800" role="note">
+                <Info class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Só formulários <strong class="font-semibold">ativos</strong> recebem respostas. Em rascunho, pausados ou encerrados ficam fora do ar para o público.</span>
+            </p>
+
+            <!-- Formulários fora do ar (nesta página) -->
+            <div v-if="inactiveCount > 0" role="status"
+                class="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="flex items-start gap-2 text-sm text-amber-800">
+                    <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                        <strong class="font-semibold">{{ inactiveCount }} {{ inactiveCount === 1 ? 'formulário não recebe' : 'formulários não recebem' }} respostas.</strong>
+                        Ative {{ inactiveCount === 1 ? 'o formulário' : 'os formulários' }} pelo menu ⋮ para liberar o preenchimento.
+                    </span>
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                    <span v-for="(count, statusKey) in inactiveByStatus" :key="statusKey"
+                        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                        :class="[getStatusConfig(statusKey).bgColor, getStatusConfig(statusKey).textColor]">
+                        {{ getStatusConfig(statusKey).label }}: {{ count }}
+                    </span>
                 </div>
             </div>
-        </div>
 
-        <!-- Alerta de Inativos -->
-        <div v-if="inactiveCount > 0" class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
-            <div class="flex items-start gap-3">
-                <svg class="h-6 w-6 text-yellow-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <div class="flex-1">
-                    <p class="text-sm font-medium text-yellow-800">
-                        Atenção: {{ inactiveCount }} formulário{{ inactiveCount === 1 ? '' : 's' }} não {{ inactiveCount
-                            === 1 ? 'está' : 'estão' }} ativo{{ inactiveCount === 1 ? '' : 's' }}
-                    </p>
-
-                    <!-- Detalhamento por status -->
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        <span v-for="(count, statusKey) in inactiveByStatus" :key="statusKey"
-                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                            :class="[getStatusConfig(statusKey).bgColor, getStatusConfig(statusKey).textColor]">
-                            {{ getStatusConfig(statusKey).label }}: {{ count }}
-                        </span>
+            <!-- Filtros -->
+            <div class="grid grid-cols-1 gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+                <div>
+                    <label for="busca-form" class="mb-1 block text-sm font-medium text-gray-700">Buscar</label>
+                    <div class="relative">
+                        <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden="true" />
+                        <input id="busca-form" v-model="search" type="search" placeholder="Título ou descrição" :class="[campo, 'pl-9 pr-3']" />
                     </div>
-
-                    <p class="text-xs text-yellow-700 mt-2">
-                        {{ inactiveCount === 1 ? 'Este formulário não pode' : 'Estes formulários não podem' }}
-                        receber respostas. Ative {{ inactiveCount === 1 ? 'o' : 'os' }} formulário{{ inactiveCount === 1
-                            ? '' : 's' }}
-                        para permitir o preenchimento.
-                    </p>
                 </div>
-            </div>
-        </div>
-
-        <!-- Filtros -->
-        <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm mb-4">
-            <div class="flex flex-wrap gap-3 items-end">
-                <div class="flex-1 min-w-[200px]">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
-                    <input v-model="search" type="text" placeholder="Buscar por título ou descrição..."
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-                </div>
-
-                <div class="w-48">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                    <select v-model="status"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white">
+                <div>
+                    <label for="status-form" class="mb-1 block text-sm font-medium text-gray-700">Status</label>
+                    <select id="status-form" v-model="status" :class="[campo, 'px-3']">
                         <option v-for="option in statusOptions" :key="option.value" :value="option.value">
-                            {{ option.label }}
+                            {{ option.value ? option.label : 'Todos os status' }}
                         </option>
                     </select>
                 </div>
-
-                <Button v-if="search || status" variant="outline" @click="clearFilters" class="h-10">
-                    Limpar
-                </Button>
-            </div>
-        </div>
-
-        <!-- Dialogs -->
-        <QuestionDialog v-model:open="openFormDialog" :question="selectedForm" />
-
-        <!-- Tabela -->
-        <div class="bg-white border rounded-xl border-gray-200 shadow-sm overflow-hidden">
-            <TableForm :forms="forms" :can="can" :activating-id="processingStatusId" :deleting-id="deletingId"
-                :toggling-visibility-id="togglingVisibilityId" @edit-form="openEditFormDialog" @view-form="viewForm"
-                @view-form-public="viewFormPublic" @change-status="handleStatusChange"
-                @toggle-visibility="handleToggleVisibility" />
-        </div>
-
-        <!-- Paginação -->
-        <div v-if="forms.links && forms.links.length > 3" class="mt-4 flex items-center justify-between">
-            <div class="text-sm text-gray-500">
-                Mostrando {{ forms.from }} a {{ forms.to }} de {{ forms.total }} resultados
+                <button v-if="temFiltros" type="button" @click="clearFilters"
+                    :class="['inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50', foco]">
+                    <X class="h-4 w-4" aria-hidden="true" />
+                    Limpar filtros
+                </button>
             </div>
 
-            <div class="flex gap-1">
-                <Button v-for="(link, index) in forms.links" :key="index" :variant="link.active ? 'primary' : 'outline'"
-                    :disabled="!link.url"
-                    @click="link.url && router.get(link.url, {}, { preserveState: true, preserveScroll: true })"
-                    class="px-3 py-1 text-sm h-8" v-html="link.label" />
+            <p class="text-sm text-gray-600" aria-live="polite">
+                <strong class="font-semibold text-gray-900">{{ total }}</strong> {{ total === 1 ? 'formulário' : 'formulários' }}
+                <template v-if="temFiltros"> com os filtros aplicados</template>
+            </p>
+
+            <!-- Estado vazio -->
+            <div v-if="!forms.data?.length" class="rounded-lg border border-gray-200 bg-white px-4 py-12 text-center">
+                <component :is="temFiltros ? Search : FileText" class="mx-auto h-10 w-10 text-gray-500" aria-hidden="true" />
+                <template v-if="temFiltros">
+                    <p class="mt-3 font-semibold text-gray-900">Nenhum formulário encontrado</p>
+                    <p class="mt-1 text-sm text-gray-600">Confira a busca ou limpe os filtros para ver todos.</p>
+                    <button type="button" @click="clearFilters"
+                        :class="['mt-4 inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50', foco]">
+                        Limpar filtros
+                    </button>
+                </template>
+                <template v-else>
+                    <p class="mt-3 font-semibold text-gray-900">Nenhum formulário ainda</p>
+                    <p class="mt-1 text-sm text-gray-600">Crie o primeiro para começar a receber cadastros.</p>
+                    <Link v-if="can.create" :href="route('forms.create')"
+                        :class="['mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-cyan-600 px-4 text-sm font-semibold text-white hover:bg-cyan-700', foco]">
+                        <Plus class="h-4 w-4" aria-hidden="true" />
+                        Novo formulário
+                    </Link>
+                </template>
             </div>
+
+            <div v-else class="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                <TableForm :forms="forms" :can="can" :activating-id="processingStatusId" :deleting-id="deletingId"
+                    :toggling-visibility-id="togglingVisibilityId" @edit-form="openEditFormDialog" @view-form="viewForm"
+                    @view-form-public="viewFormPublic" @change-status="handleStatusChange"
+                    @toggle-visibility="handleToggleVisibility" />
+            </div>
+
+            <!-- Paginação -->
+            <nav v-if="forms.links && forms.links.length > 3" aria-label="Paginação"
+                class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-gray-600 tabular-nums">Mostrando {{ forms.from }}–{{ forms.to }} de {{ forms.total }}</p>
+                <div class="flex flex-wrap gap-1">
+                    <button v-for="(link, index) in forms.links" :key="index" type="button" :disabled="!link.url"
+                        :aria-current="link.active ? 'page' : undefined"
+                        @click="link.url && router.get(link.url, {}, { preserveState: true, preserveScroll: true })"
+                        :class="['inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50', foco,
+                            link.active ? 'border-cyan-600 bg-cyan-600 font-semibold text-white' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50']"
+                        v-html="link.label" />
+                </div>
+            </nav>
         </div>
     </CentralAdminLayout>
 </template>

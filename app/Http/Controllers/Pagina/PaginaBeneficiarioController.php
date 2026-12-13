@@ -45,7 +45,7 @@ class PaginaBeneficiarioController extends Controller
         ]);
 
         return redirect()
-            ->route('pagina.show', $tenant->id)
+            ->route('pagina.secao', [$tenant->id, 'beneficiario'])
             ->with('message', 'Permissões de beneficiário atualizadas com sucesso.')
             ->with('type', 'success');
     }

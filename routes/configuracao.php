@@ -14,6 +14,7 @@ use App\Http\Controllers\CredenciasCluble\IndexCredenciasClubleController;
 use App\Http\Controllers\CredenciasCluble\RefreshCredenciasCluble;
 use App\Http\Controllers\CredenciasCluble\StoreCredenciasClubleController;
 use App\Http\Controllers\CredenciasCluble\UpdateCredenciasClubleController;
+use App\Http\Controllers\Versionamento\IndexVersionamentoController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('categories')->name('categories.')->middleware('permission:forms.edit')->group(function () {
@@ -41,3 +42,8 @@ Route::prefix('credencias_cluble')->name('credencias_cluble.')->middleware('perm
     Route::post('/{credencial}/refresh', RefreshCredenciasCluble::class)->name('refresh');
 
 });
+
+// Versão do sistema e histórico de alterações (GitHub / git local).
+Route::get('versionamento', IndexVersionamentoController::class)
+    ->middleware('permission:integracoes.manage')
+    ->name('versionamento.index');
