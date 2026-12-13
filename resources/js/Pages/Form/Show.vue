@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import { Head, router, Link, usePage } from "@inertiajs/vue3";
 import { Button } from "@/Components/ui/button";
 import CentralAdminLayout from "@/Layouts/CentralAdminLayout.vue";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import { showToast } from '@/Utils/toast';
 import FormField from "@/Components/FormFields/FormField.vue";
 import SmsTemplateModal from "@/Components/SmsTemplateModal.vue";
@@ -878,18 +879,10 @@ const formatDateTime = (dateString) => {
                                 <span>Atualizado: {{ new Date(template.updated_at).toLocaleDateString('pt-BR') }}</span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1 flex-shrink-0">
-                            <button @click="openSmsModal(template)"
-                                class="p-2 text-cyan-600 hover:text-cyan-800 hover:bg-cyan-50 rounded-lg transition-all"
-                                title="Editar">
-                                <Edit class="w-4 h-4" />
-                            </button>
-                            <button @click="deleteSmsTemplate(template)"
-                                class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all"
-                                title="Remover">
-                                <Trash2 class="w-4 h-4" />
-                            </button>
-                        </div>
+                        <MenuAcoes class="-mr-2 -mt-2" :nome="template.name" :itens="[
+                            { rotulo: 'Editar template', icone: Pencil, acao: () => openSmsModal(template) },
+                            { rotulo: 'Remover template', icone: Trash2, variante: 'perigo', separador: true, acao: () => deleteSmsTemplate(template) },
+                        ]" />
                     </div>
                 </div>
             </div>

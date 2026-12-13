@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import { Pencil, Trash2, Plus, Search, X, Building2, ShieldAlert, Globe, Database, User, Power, PowerOff, Palette } from 'lucide-vue-next';
 import Button from '@/Components/ui/button/Button.vue';
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal.vue';
+import MenuAcoes from '@/Components/MenuAcoes.vue';
 import PomponeteLink from '@/Components/PomponeteLink.vue';
 import DetailCard from '@/Components/DetailCard.vue';
 import PaginationSimple from '@/Components/PaginationSimple.vue'
@@ -302,54 +303,24 @@ const abrirCorModal = (item) => {
                                             {{ getStatusLabel(getTenantStatus(item)) }}
                                         </span>
                                     </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm">
-                                        <div class="flex justify-end gap-1">
-                                            <button @click="navigateTo('pagina.show', item.id)"
-                                                class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
-                                                title="Visualizar">
-                                                <Building2 class="w-4 h-4" />
-                                            </button>
-                                            <button @click="navigateTo('pagina.users.index', item.id)"
-                                                class="p-2 cursor-pointer text-cyan-600 hover:text-cyan-800 hover:bg-cyan-50 rounded-lg transition-all"
-                                                title="Editar">
-                                                <User class="w-4 h-4" />
-                                            </button>
-                                            <button @click="abrirCorModal(item)"
-                                                class="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
-                                                :title="item.indicativo_cor ? `Cor do parceiro: ${item.indicativo_cor}` : 'Cor do parceiro: padrão do sistema'">
-                                                <Palette class="w-4 h-4" />
-                                                <span class="absolute bottom-1 right-1 h-2 w-2 rounded-full ring-2 ring-white"
-                                                    :class="item.indicativo_cor ? '' : 'bg-gray-300'"
-                                                    :style="item.indicativo_cor ? { background: item.indicativo_cor } : {}" />
-                                            </button>
-                                            <button @click="openStatusModal(item)" :class="[
-                                                'p-2 rounded-lg transition-all',
-                                                item.status
-                                                    ? 'text-orange-600 hover:text-orange-800 hover:bg-orange-50'
-                                                    : 'text-green-600 hover:text-green-800 hover:bg-green-50'
-                                            ]" :title="item.status ? 'Desativar' : 'Ativar'">
-                                                <PowerOff v-if="item.status" class="w-4 h-4" />
-                                                <Power v-else class="w-4 h-4" />
-                                            </button>
-                                            <!-- <button v-if="can.edit" @click="navigateTo('pagina.edit', item.id)"
-                                                class="p-2 text-cyan-600 hover:text-cyan-800 hover:bg-cyan-50 rounded-lg transition-all"
-                                                title="Editar">
-                                                <Pencil class="w-4 h-4" />
-                                            </button>
-                                            <span v-else class="p-2 text-gray-300 cursor-not-allowed"
-                                                title="Sem permissão para editar">
-                                                <Pencil class="w-4 h-4" />
-                                            </span> -->
-                                            <button v-if="can.delete" @click="openDeleteModal(item)"
-                                                class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all"
-                                                title="Excluir">
-                                                <Trash2 class="w-4 h-4" />
-                                            </button>
-                                            <span v-else class="p-2 text-gray-300 cursor-not-allowed"
-                                                title="Sem permissão para excluir">
-                                                <Trash2 class="w-4 h-4" />
-                                            </span>
-                                        </div>
+                                    <td class="whitespace-nowrap px-6 py-1.5 text-right text-sm">
+                                        <MenuAcoes :nome="item.url" :itens="[
+                                            { rotulo: 'Ver página', icone: Building2, acao: () => navigateTo('pagina.show', item.id) },
+                                            { rotulo: 'Usuários da página', icone: User, acao: () => navigateTo('pagina.users.index', item.id) },
+                                            { rotulo: 'Cor do parceiro', icone: Palette, dica: item.indicativo_cor || 'Padrão do sistema', acao: () => abrirCorModal(item) },
+                                            {
+                                                rotulo: item.status ? 'Desativar página' : 'Ativar página',
+                                                icone: item.status ? PowerOff : Power,
+                                                variante: item.status ? 'perigo' : 'sucesso',
+                                                separador: true,
+                                                acao: () => openStatusModal(item),
+                                            },
+                                            {
+                                                rotulo: 'Excluir página', icone: Trash2, variante: 'perigo',
+                                                desabilitado: !can.delete, dica: can.delete ? '' : 'Sem permissão para excluir',
+                                                acao: () => openDeleteModal(item),
+                                            },
+                                        ]" />
                                     </td>
                                 </tr>
                             </tbody>

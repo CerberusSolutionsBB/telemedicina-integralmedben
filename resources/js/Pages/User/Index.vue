@@ -5,6 +5,7 @@ import { Button } from "@/Components/ui/button";
 import TenantAdminLayout from "@/Layouts/TenantAdminLayout.vue";
 import PaginationSimple from "@/Components/PaginationSimple.vue";
 import ConfirmDeleteModal from "@/Components/ConfirmDeleteModal.vue";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import { showToast } from "@/Utils/toast";
 import {
     Search,
@@ -183,18 +184,10 @@ const formatDate = (date) => {
                                             <p class="text-xs text-gray-400">ID #{{ user.id }}</p>
                                         </div>
                                     </div>
-                                    <div class="flex gap-1 shrink-0">
-                                        <button type="button"
-                                            class="p-1.5 text-gray-400 hover:text-cyan-600 hover:bg-cyan-50 rounded-lg transition-colors"
-                                            title="Editar" @click="openEditDialog(user)">
-                                            <Pencil class="w-4 h-4" />
-                                        </button>
-                                        <button type="button"
-                                            class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                            title="Excluir" @click="confirmDelete(user)">
-                                            <Trash2 class="w-4 h-4" />
-                                        </button>
-                                    </div>
+                                    <MenuAcoes class="-mr-2 -mt-2" :nome="user.name" :itens="[
+                                        { rotulo: 'Editar usuário', icone: Pencil, acao: () => openEditDialog(user) },
+                                        { rotulo: 'Excluir usuário', icone: Trash2, variante: 'perigo', separador: true, acao: () => confirmDelete(user) },
+                                    ]" />
                                 </div>
 
                                 <div class="mt-4 space-y-2 text-sm text-gray-500">

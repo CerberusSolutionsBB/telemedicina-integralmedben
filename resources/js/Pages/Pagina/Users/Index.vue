@@ -2,7 +2,7 @@
 import CentralAdminLayout from '@/Layouts/CentralAdminLayout.vue'
 import Breadcrumb from '@/Components/Breadcrumb.vue'
 import PaginationSimple from '@/Components/PaginationSimple.vue'
-import ActionDropdown from '@/Components/ActionDropdown.vue'
+import MenuAcoes from '@/Components/MenuAcoes.vue'
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal.vue'
 import Button from '@/Components/ui/button/Button.vue'
 import { usePaginaUsers } from '@/Composables/Pagina/usePaginaUsers'
@@ -138,31 +138,10 @@ const breadcrumbs = computed(() => [
                         </div>
 
                         <div class="shrink-0">
-                            <ActionDropdown>
-                                <template #default="{ close }">
-                                    <button
-                                        class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 transition"
-                                        @click="
-                                            editUser(user);
-                                        close();
-                                        ">
-                                        <Pencil class="w-4 h-4" />
-                                        Editar usuário
-                                    </button>
-
-                                    <div class="border-t border-slate-100 my-1"></div>
-
-                                    <button
-                                        class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"
-                                        @click="
-                                            openDeleteModal(user);
-                                        close();
-                                        ">
-                                        <Trash2 class="w-4 h-4" />
-                                        Remover usuário
-                                    </button>
-                                </template>
-                            </ActionDropdown>
+                            <MenuAcoes :nome="user.name" :itens="[
+                                { rotulo: 'Editar usuário', icone: Pencil, acao: () => editUser(user) },
+                                { rotulo: 'Remover usuário', icone: Trash2, variante: 'perigo', separador: true, acao: () => openDeleteModal(user) },
+                            ]" />
                         </div>
                     </div>
 

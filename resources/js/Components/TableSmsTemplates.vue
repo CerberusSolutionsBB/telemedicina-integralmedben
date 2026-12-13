@@ -1,5 +1,6 @@
 <script setup>
 import { Pencil, Trash2, Link2 } from "lucide-vue-next";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import {
   Table,
   TableBody,
@@ -71,22 +72,15 @@ const emit = defineEmits(["edit-template", "delete-template", "link-tenants"]);
             </span>
           </TableCell>
 
-          <TableCell class="text-center">
-            <div class="flex gap-3 justify-center">
-              <Link2
-                class="w-5 h-5 cursor-pointer hover:text-cyan-600"
-                title="Vincular tenants"
-                @click="emit('link-tenants', template)"
-              />
-              <Pencil
-                class="w-5 h-5 cursor-pointer hover:text-cyan-600"
-                @click="emit('edit-template', template)"
-              />
-              <Trash2
-                class="w-5 h-5 cursor-pointer hover:text-red-600"
-                @click="emit('delete-template', template)"
-              />
-            </div>
+          <TableCell class="py-1.5 text-center">
+            <MenuAcoes
+              :nome="template.name"
+              :itens="[
+                { rotulo: 'Editar template', icone: Pencil, acao: () => emit('edit-template', template) },
+                { rotulo: 'Vincular tenants', icone: Link2, acao: () => emit('link-tenants', template) },
+                { rotulo: 'Excluir template', icone: Trash2, variante: 'perigo', separador: true, acao: () => emit('delete-template', template) },
+              ]"
+            />
           </TableCell>
         </TableRow>
 

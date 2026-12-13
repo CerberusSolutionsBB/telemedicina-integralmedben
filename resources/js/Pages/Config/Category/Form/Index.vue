@@ -5,6 +5,7 @@ import { Pencil, Trash2, Plus, Search, X, FolderOpen } from 'lucide-vue-next';
 import { ref, computed, watch } from 'vue';
 import Button from '@/Components/ui/button/Button.vue';
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal.vue';
+import MenuAcoes from '@/Components/MenuAcoes.vue';
 
 const props = defineProps({
     categories: {
@@ -196,22 +197,11 @@ const formatDate = (date) => {
                                     <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                                         {{ formatDate(category.created_at) }}
                                     </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                                        <div class="flex justify-end gap-2">
-                                            <button
-                                                @click="router.visit(route('configuracoes.categories.forms.edit', category.id))"
-                                                class="p-1.5 text-cyan-600 hover:text-cyan-800 hover:bg-cyan-50 rounded-lg transition-colors"
-                                                title="Editar">
-                                                <Pencil class="w-4 h-4" />
-                                            </button>
-
-                                            <!-- BOTÃO DE DELETE ATUALIZADO -->
-                                            <button @click="openDeleteModal(category)"
-                                                class="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
-                                                title="Deletar">
-                                                <Trash2 class="w-4 h-4" />
-                                            </button>
-                                        </div>
+                                    <td class="whitespace-nowrap px-6 py-1.5 text-right text-sm font-medium">
+                                        <MenuAcoes :nome="category.name" :itens="[
+                                            { rotulo: 'Editar categoria', icone: Pencil, href: route('configuracoes.categories.forms.edit', category.id) },
+                                            { rotulo: 'Excluir categoria', icone: Trash2, variante: 'perigo', separador: true, acao: () => openDeleteModal(category) },
+                                        ]" />
                                     </td>
                                 </tr>
                             </tbody>

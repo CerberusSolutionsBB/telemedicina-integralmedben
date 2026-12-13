@@ -3,6 +3,7 @@ import { computed, reactive, ref, watch } from "vue";
 import { Link } from "@inertiajs/vue3";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
 import ConfirmDeleteModal from "@/Components/ConfirmDeleteModal.vue";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import IconeLucide from "@/Components/Icone/IconeLucide.vue";
 import { useAcoesCadastroIcone } from "@/Composables/CadastroIcone/useAcoesCadastroIcone";
 import { maiuscula, rotaDe } from "@/Composables/CadastroIcone/modulos";
@@ -53,10 +54,16 @@ const { pendente, acaoPendente, processando, pedir, fechar, confirmar } = useAco
 
 const alternar = (item) => pedir(item, item.status ? "inativar" : "ativar");
 
+const acoes = (item) => [
+    { rotulo: "Ver detalhes", icone: Eye, href: route(rota("show"), item.id) },
+    { rotulo: "Editar", icone: Pencil, href: route(rota("edit"), item.id) },
+    props.modulo.pdf && { rotulo: `Gerar PDF do ${props.modulo.singular}`, icone: FileDown, href: route(rota("pdf"), item.id), externo: true },
+    { rotulo: item.status ? "Inativar" : "Ativar", icone: Power, separador: true, acao: () => alternar(item) },
+    { rotulo: "Excluir", icone: Trash2, variante: "perigo", acao: () => pedir(item, "excluir") },
+];
+
 const cabecalho = "whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-gray-600";
 const foco = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2";
-const acao = `inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${foco}`;
-const acaoCartao = `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 ${foco}`;
 const botaoVisao = (ativa) => [
     `inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium ${foco}`,
     ativa ? "bg-cyan-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50",
@@ -149,6 +156,7 @@ const etiqueta = (ativo) => [
                             {{ item.status ? 'Ativo' : 'Inativo' }}
                         </button>
                     </div>
+                    <MenuAcoes class="-mr-2 -mt-2" :nome="item.titulo" :itens="acoes(item)" />
                 </div>
 
                 <div v-if="!modulo.semDetalhes" class="px-4 pb-3 text-sm text-gray-600">
@@ -166,16 +174,6 @@ const etiqueta = (ativo) => [
                 <!-- Conteúdo extra do cartão (ex.: código do cupom no processo, aba do Relatório) -->
                 <slot name="cartao" :item="item" />
 
-                <div class="mt-auto grid gap-2 border-t border-gray-100 p-3" :class="modulo.pdf ? 'grid-cols-4' : 'grid-cols-3'">
-                    <Link :href="route(rota('show'), item.id)" :class="acaoCartao" title="Ver detalhes"><Eye class="h-4 w-4" aria-hidden="true" /> Ver</Link>
-                    <Link :href="route(rota('edit'), item.id)" :class="acaoCartao" title="Editar"><Pencil class="h-4 w-4" aria-hidden="true" /> Editar</Link>
-                    <a v-if="modulo.pdf" :href="route(rota('pdf'), item.id)" target="_blank" rel="noopener" :class="acaoCartao" :title="`Gerar PDF do ${modulo.singular}`">
-                        <FileDown class="h-4 w-4" aria-hidden="true" /> PDF
-                    </a>
-                    <button type="button" :class="[acaoCartao, 'text-red-600 dark:text-red-400']" title="Excluir" @click="pedir(item, 'excluir')">
-                        <Trash2 class="h-4 w-4" aria-hidden="true" /> Excluir
-                    </button>
-                </div>
             </li>
         </ul>
 
@@ -197,25 +195,13 @@ const etiqueta = (ativo) => [
                                 {{ modulo.colunas.map((coluna) => (coluna.texto ?? coluna.valor)(item)).join(' · ') }}
                             </p>
                         </div>
+                        <MenuAcoes class="-mr-2 -mt-2" :nome="item.titulo" :itens="acoes(item)" />
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span :class="etiqueta(item.status)">
                             <component :is="item.status ? CheckCircle2 : CircleOff" class="h-3.5 w-3.5" aria-hidden="true" />
                             {{ item.status ? 'Ativo' : 'Inativo' }}
                         </span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <Link :href="route(rota('show'), item.id)" :class="acaoCartao"><Eye class="h-4 w-4" aria-hidden="true" /> Ver detalhes</Link>
-                        <Link :href="route(rota('edit'), item.id)" :class="acaoCartao"><Pencil class="h-4 w-4" aria-hidden="true" /> Editar</Link>
-                        <button type="button" :class="acaoCartao" @click="alternar(item)">
-                            <Power class="h-4 w-4" aria-hidden="true" /> {{ item.status ? 'Inativar' : 'Ativar' }}
-                        </button>
-                        <button type="button" :class="[acaoCartao, 'text-red-600 dark:text-red-400']" @click="pedir(item, 'excluir')">
-                            <Trash2 class="h-4 w-4" aria-hidden="true" /> Excluir
-                        </button>
-                        <a v-if="modulo.pdf" :href="route(rota('pdf'), item.id)" target="_blank" rel="noopener" :class="[acaoCartao, 'col-span-2']">
-                            <FileDown class="h-4 w-4" aria-hidden="true" /> Gerar PDF do {{ modulo.singular }}
-                        </a>
                     </div>
                 </li>
             </ul>
@@ -261,16 +247,8 @@ const etiqueta = (ativo) => [
                                     {{ item.status ? 'Ativo' : 'Inativo' }}
                                 </button>
                             </TableCell>
-                            <TableCell class="py-4 text-center">
-                                <div class="flex items-center justify-center gap-1">
-                                    <Link :href="route(rota('show'), item.id)" :class="acao" title="Ver detalhes" aria-label="Ver detalhes"><Eye class="h-5 w-5" /></Link>
-                                    <Link :href="route(rota('edit'), item.id)" :class="acao" title="Editar" aria-label="Editar"><Pencil class="h-5 w-5" /></Link>
-                                    <a v-if="modulo.pdf" :href="route(rota('pdf'), item.id)" target="_blank" rel="noopener" :class="acao"
-                                        :title="`Gerar PDF do ${modulo.singular}`" :aria-label="`Gerar PDF do ${modulo.singular}`"><FileDown class="h-5 w-5" /></a>
-                                    <button type="button" :class="[acao, 'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40']" title="Excluir" aria-label="Excluir" @click="pedir(item, 'excluir')">
-                                        <Trash2 class="h-5 w-5" />
-                                    </button>
-                                </div>
+                            <TableCell class="py-1.5 text-center">
+                                <MenuAcoes :nome="item.titulo" :itens="acoes(item)" />
                             </TableCell>
                         </TableRow>
                     </TableBody>

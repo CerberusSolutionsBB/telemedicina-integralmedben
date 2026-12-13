@@ -3,6 +3,7 @@ import { computed, reactive } from "vue";
 import { Link } from "@inertiajs/vue3";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
 import ConfirmDeleteModal from "@/Components/ConfirmDeleteModal.vue";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import SituacaoCupom from "@/Components/Cupom/SituacaoCupom.vue";
 import { SITUACOES, fmtDesconto } from "@/Composables/Cupom/situacao";
 import { useAcoesCupom } from "@/Composables/Cupom/useAcoesCupom";
@@ -33,8 +34,18 @@ const { pendente, acaoPendente, processando, pedir, fechar, confirmar } = useAco
 
 const cabecalho = "text-center whitespace-nowrap text-xs font-semibold text-gray-600 uppercase tracking-wider";
 const campoFiltro = "border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none";
-const acao = "inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100";
-const acaoCartao = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50";
+
+// Cupom já usado não pode ser excluído (o histórico das vendas depende dele).
+const acoes = (cupom) => [
+    { rotulo: "Ver detalhes", icone: Eye, href: route(props.rotas.show, cupom.id) },
+    { rotulo: "Editar cupom", icone: Pencil, href: route(props.rotas.edit, cupom.id) },
+    { rotulo: "Gerar PDF", icone: FileDown, href: route(props.rotas.pdf, cupom.id), externo: true },
+    {
+        rotulo: "Excluir cupom", icone: Trash2, variante: "perigo", separador: true,
+        desabilitado: !cupom.pode_excluir, dica: cupom.pode_excluir ? "" : "Já usado: cancele em vez de excluir",
+        acao: () => pedir(cupom, "excluir"),
+    },
+];
 </script>
 
 <template>
@@ -69,7 +80,10 @@ const acaoCartao = "inline-flex min-h-11 items-center justify-center gap-1.5 rou
                             <template v-if="mostrarParceiro"> · {{ cupom.parceiro ?? 'Global' }}</template>
                         </p>
                     </div>
-                    <SituacaoCupom :cupom="cupom" @pedir="(tipo) => pedir(cupom, tipo)" />
+                    <div class="flex shrink-0 items-center gap-1">
+                        <SituacaoCupom :cupom="cupom" @pedir="(tipo) => pedir(cupom, tipo)" />
+                        <MenuAcoes :nome="cupom.codigo" :itens="acoes(cupom)" />
+                    </div>
                 </div>
 
                 <dl class="grid grid-cols-2 gap-2 text-xs">
@@ -83,23 +97,6 @@ const acaoCartao = "inline-flex min-h-11 items-center justify-center gap-1.5 rou
                     </div>
                 </dl>
 
-                <div class="grid grid-cols-4 gap-2">
-                    <Link :href="route(rotas.show, cupom.id)" :class="acaoCartao">
-                        <Eye class="h-4 w-4" aria-hidden="true" /> Ver
-                    </Link>
-                    <Link :href="route(rotas.edit, cupom.id)" :class="acaoCartao">
-                        <Pencil class="h-4 w-4" aria-hidden="true" /> Editar
-                    </Link>
-                    <a :href="route(rotas.pdf, cupom.id)" target="_blank" rel="noopener" :class="acaoCartao">
-                        <FileDown class="h-4 w-4" aria-hidden="true" /> PDF
-                    </a>
-                    <button type="button" :disabled="!cupom.pode_excluir"
-                        :class="[acaoCartao, 'text-red-600 disabled:cursor-not-allowed disabled:opacity-40']"
-                        :title="cupom.pode_excluir ? 'Excluir' : 'Cupom já usado: cancele em vez de excluir'"
-                        @click="pedir(cupom, 'excluir')">
-                        <Trash2 class="h-4 w-4" aria-hidden="true" /> Excluir
-                    </button>
-                </div>
             </li>
         </ul>
 
@@ -130,26 +127,8 @@ const acaoCartao = "inline-flex min-h-11 items-center justify-center gap-1.5 rou
                         <TableCell class="text-center">
                             <SituacaoCupom :cupom="cupom" @pedir="(tipo) => pedir(cupom, tipo)" />
                         </TableCell>
-                        <TableCell class="text-center">
-                            <div class="flex items-center justify-center gap-1">
-                                <Link :href="route(rotas.show, cupom.id)" :class="acao" title="Ver detalhes" aria-label="Ver detalhes">
-                                    <Eye class="h-4 w-4" />
-                                </Link>
-                                <Link :href="route(rotas.edit, cupom.id)" :class="acao" title="Editar" aria-label="Editar">
-                                    <Pencil class="h-4 w-4" />
-                                </Link>
-                                <a :href="route(rotas.pdf, cupom.id)" target="_blank" rel="noopener" :class="acao"
-                                    title="Gerar PDF do cupom" aria-label="Gerar PDF do cupom">
-                                    <FileDown class="h-4 w-4" />
-                                </a>
-                                <!-- Cupom já usado não pode ser excluído (o histórico das vendas depende dele). -->
-                                <button type="button" :class="[acao, 'hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-gray-500']"
-                                    :disabled="!cupom.pode_excluir"
-                                    :title="cupom.pode_excluir ? 'Excluir' : 'Cupom já usado: cancele em vez de excluir'"
-                                    aria-label="Excluir" @click="pedir(cupom, 'excluir')">
-                                    <Trash2 class="h-4 w-4" />
-                                </button>
-                            </div>
+                        <TableCell class="py-1.5 text-center">
+                            <MenuAcoes :nome="cupom.codigo" :itens="acoes(cupom)" />
                         </TableCell>
                     </TableRow>
                 </TableBody>

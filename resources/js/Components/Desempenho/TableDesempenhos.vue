@@ -1,8 +1,8 @@
 <script setup>
-import { router } from "@inertiajs/vue3";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui/table";
 import { BARRA_CLASSES, STATUS_CLASSES } from "@/Composables/Desempenho/status";
 import { Eye, Pencil, Search, Target, Trash2 } from "lucide-vue-next";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 
 /**
  * Tabela de metas no mesmo padrão da TablePatients (filtros no topo + tabela).
@@ -138,21 +138,12 @@ const campoFiltro =
                                 </span>
                             </TableCell>
 
-                            <TableCell class="text-center">
-                                <div class="flex items-center justify-center gap-1">
-                                    <button type="button" @click="router.visit(route('desempenho.show', item.id))"
-                                        class="p-1.5 rounded-lg text-gray-400 hover:text-cyan-600 hover:bg-cyan-50 transition-all" title="Ver detalhes">
-                                        <Eye class="w-4 h-4" />
-                                    </button>
-                                    <button type="button" @click="router.visit(route('desempenho.edit', item.id))"
-                                        class="p-1.5 rounded-lg text-gray-400 hover:text-cyan-600 hover:bg-cyan-50 transition-all" title="Editar">
-                                        <Pencil class="w-4 h-4" />
-                                    </button>
-                                    <button type="button" @click="emit('excluir', item)"
-                                        class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all" title="Excluir">
-                                        <Trash2 class="w-4 h-4" />
-                                    </button>
-                                </div>
+                            <TableCell class="py-1.5 text-center">
+                                <MenuAcoes :nome="item.titulo" :itens="[
+                                    { rotulo: 'Ver detalhes', icone: Eye, href: route('desempenho.show', item.id) },
+                                    { rotulo: 'Editar meta', icone: Pencil, href: route('desempenho.edit', item.id) },
+                                    { rotulo: 'Excluir meta', icone: Trash2, variante: 'perigo', separador: true, acao: () => emit('excluir', item) },
+                                ]" />
                             </TableCell>
                         </TableRow>
 

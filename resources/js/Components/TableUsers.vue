@@ -1,5 +1,6 @@
 <script setup>
 import { Pencil, Trash2, Shield, Users } from "lucide-vue-next";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import {
   Table,
   TableBody,
@@ -70,17 +71,14 @@ const roleName = (user) => {
             {{ formatDate(user.created_at) }}
           </TableCell>
 
-          <TableCell class="text-center">
-            <div class="flex gap-3 justify-center">
-              <Pencil
-                class="w-5 h-5 cursor-pointer hover:text-cyan-600"
-                @click="emit('edit-user', user)"
-              />
-              <Trash2
-                class="w-5 h-5 cursor-pointer hover:text-red-600"
-                @click="emit('delete-user', user)"
-              />
-            </div>
+          <TableCell class="py-1.5 text-center">
+            <MenuAcoes
+              :nome="user.name"
+              :itens="[
+                { rotulo: 'Editar usuário', icone: Pencil, acao: () => emit('edit-user', user) },
+                { rotulo: 'Excluir usuário', icone: Trash2, variante: 'perigo', separador: true, acao: () => emit('delete-user', user) },
+              ]"
+            />
           </TableCell>
         </TableRow>
 

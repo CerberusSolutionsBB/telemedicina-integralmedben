@@ -3,6 +3,7 @@ import { Settings, Pencil, Trash2, PlusCircle } from "lucide-vue-next";
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import AddSmsQuotaDialog from "@/Components/AddSmsQuotaDialog.vue";
+import MenuAcoes from "@/Components/MenuAcoes.vue";
 import {
   Table,
   TableBody,
@@ -110,30 +111,16 @@ const deleteTenant = (tenant) => {
             </button>
           </div>
         </TableCell>
-        <TableCell class="text-center">
-          <div class="flex items-center justify-center gap-3">
-            <button
-              @click="editTenant(tenant)"
-              class="text-black hover:text-cyan-900 transition-colors"
-              title="Editar"
-            >
-              <Pencil class="w-5 h-5" />
-            </button>
-            <button
-              @click="linkTenantQuestions(tenant)"
-              class="text-black hover:text-gray-900 transition-colors"
-              title="Configurar Questões"
-            >
-              <Settings class="w-5 h-5" />
-            </button>
-            <button
-              @click="deleteTenant(tenant)"
-              class="text-black hover:text-red-900 transition-colors"
-              title="Excluir"
-            >
-              <Trash2 class="w-5 h-5" />
-            </button>
-          </div>
+        <TableCell class="py-1.5 text-center">
+          <MenuAcoes
+            :nome="tenant.name"
+            :itens="[
+              { rotulo: 'Editar parceiro', icone: Pencil, acao: () => editTenant(tenant) },
+              { rotulo: 'Configurar questões', icone: Settings, acao: () => linkTenantQuestions(tenant) },
+              { rotulo: 'Adicionar SMS', icone: PlusCircle, acao: () => openQuotaDialog(tenant) },
+              { rotulo: 'Excluir parceiro', icone: Trash2, variante: 'perigo', separador: true, acao: () => deleteTenant(tenant) },
+            ]"
+          />
         </TableCell>
       </TableRow>
     </TableBody>

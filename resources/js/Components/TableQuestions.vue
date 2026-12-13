@@ -1,6 +1,7 @@
 <script setup>
 import { Pencil, Trash2, Eye } from "lucide-vue-next";
 import { router } from "@inertiajs/vue3";
+import MenuAcoes from "./MenuAcoes.vue";
 import Table from "./ui/table/Table.vue";
 import TableHeader from "./ui/table/TableHeader.vue";
 import TableRow from "./ui/table/TableRow.vue";
@@ -68,7 +69,7 @@ const formatType = (type) => {
             {{ formatType(question.type) }}
           </span>
         </TableCell>
-        <TableCell class="text-center">
+        <TableCell class="py-1.5 text-center">
           <div class="flex justify-center items-center gap-2">
             <span
               v-if="question.role"
@@ -77,29 +78,14 @@ const formatType = (type) => {
             >
               Sistema
             </span>
-            <button
-              @click="viewQuestion(question)"
-              class="text-black hover:text-gray-900 transition-colors"
-              title="Visualizar"
-            >
-              <Eye class="w-4 h-4" />
-            </button>
-            <template v-if="!question.role">
-              <button
-                @click="editQuestion(question)"
-                class="text-black hover:text-cyan-900 transition-colors"
-                title="Editar"
-              >
-                <Pencil class="w-4 h-4" />
-              </button>
-              <button
-                @click="deleteQuestion(question.id)"
-                class="text-black hover:text-red-900 transition-colors"
-                title="Deletar"
-              >
-                <Trash2 class="w-4 h-4" />
-              </button>
-            </template>
+            <MenuAcoes
+              :nome="question.title"
+              :itens="[
+                { rotulo: 'Ver pergunta', icone: Eye, acao: () => viewQuestion(question) },
+                !question.role && { rotulo: 'Editar pergunta', icone: Pencil, acao: () => editQuestion(question) },
+                !question.role && { rotulo: 'Excluir pergunta', icone: Trash2, variante: 'perigo', separador: true, acao: () => deleteQuestion(question.id) },
+              ]"
+            />
           </div>
         </TableCell>
       </TableRow>
