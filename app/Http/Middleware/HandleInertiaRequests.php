@@ -47,6 +47,8 @@ class HandleInertiaRequests extends Middleware
             'cupomTeto' => fn () => tenancy()->initialized
                 ? app(CupomService::class)->tetoDoTenant((string) tenant('id'))
                 : null,
+            // Versão do sistema, exibida no rodapé do menu.
+            'appVersion' => config('app.version'),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

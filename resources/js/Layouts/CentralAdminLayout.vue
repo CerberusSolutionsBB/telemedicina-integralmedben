@@ -3,9 +3,9 @@ import { Link, usePage } from "@inertiajs/vue3";
 import {
     LayoutDashboard, Settings, BookMarked,
     ClipboardList, Users, ScrollText, LandmarkIcon,
-    AppWindowIcon, Plus,
+    AppWindowIcon,
     ShieldCheck, KeyRound, Activity, DollarSign,
-    Ticket,
+    Ticket, History,
 } from "lucide-vue-next";
 import { computed } from "vue";
 import AdminShell from "@/Components/Layout/AdminShell.vue";
@@ -41,6 +41,7 @@ const allNavLinks = [
         children: [
             { label: "Categorias de Formulários", routeName: "configuracoes.categories.forms.index", icon: BookMarked, permission: "forms.edit" },
             { label: "Credencias Cluble", routeName: "configuracoes.credencias_cluble.index", icon: BookMarked, permission: "integracoes.manage" },
+            { label: "Versionamento", routeName: "configuracoes.versionamento.index", icon: History, permission: "integracoes.manage" },
         ]
     },
 ];
@@ -48,6 +49,8 @@ const allNavLinks = [
 // Oculta itens que exigem permissão que o usuário não possui
 const userPermissions = computed(() => page.props.auth?.user?.permissions ?? []);
 const allowed = (item) => !item.permission || userPermissions.value.includes(item.permission);
+// Versão no rodapé só vira link para quem pode abrir o versionamento.
+const podeVerVersionamento = computed(() => userPermissions.value.includes("integracoes.manage"));
 const navLinks = computed(() =>
     allNavLinks
         .map((link) => (link.children ? { ...link, children: link.children.filter(allowed) } : link))
@@ -56,7 +59,7 @@ const navLinks = computed(() =>
 </script>
 
 <template>
-    <AdminShell :menu="navLinks" logout-route="logout"
+    <AdminShell :menu="navLinks" logout-route="logout" :versao-rota="podeVerVersionamento ? 'configuracoes.versionamento.index' : null"
         :busca="{ rota: 'pagina.index', placeholder: 'Buscar parceiros por nome, ID ou domínio…' }"
         :user-links="[{ label: 'Dashboard', routeName: 'dashboard', icon: LayoutDashboard }]">
         <template #marca>
@@ -64,16 +67,6 @@ const navLinks = computed(() =>
                 <!-- Logo do projeto ocupa a largura da sidebar. -->
                 <img src="/images/logo-med-ben.jpeg" alt="IntegralMedBen"
                     class="block h-auto w-full max-h-20 sm:max-h-24 object-contain object-left" />
-            </Link>
-        </template>
-
-        <template #acao>
-            <p class="text-sm font-semibold text-[#23BACF] dark:text-[#23BACF]">Novo parceiro?</p>
-            <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Crie a página com formulário, planos e acesso do parceiro.</p>
-            <Link :href="route('pagina.create')"
-                class="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#23BACF] px-3 py-2 text-sm font-semibold text-white hover:bg-[#1e9eb0] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#23BACF] focus-visible:ring-offset-2">
-                <Plus class="w-4 h-4" />
-                Nova página
             </Link>
         </template>
 

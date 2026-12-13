@@ -20,9 +20,12 @@ const props = defineProps({
     logoutRoute: { type: String, required: true },
     // Links extras do menu do usuário: [{ label, routeName, icon }]
     userLinks: { type: Array, default: () => [] },
+    // Rota da tela de versionamento: com ela, a versão no rodapé vira link.
+    versaoRota: { type: String, default: null },
 });
 
 const page = usePage();
+const versao = computed(() => page.props.appVersion);
 const authUser = computed(() => page.props.auth?.user);
 const roles = computed(() => authUser.value?.roles ?? []);
 const iniciais = computed(() =>
@@ -144,6 +147,15 @@ const itemClasse = (selecionado) => [
             <div v-if="$slots.acao"
                 class="rounded-xl border border-[#23BACF]/20 bg-[#23BACF]/5 p-4 dark:border-[#23BACF]/30 dark:bg-[#23BACF]/10">
                 <slot name="acao" />
+            </div>
+
+            <!-- Versão do sistema -->
+            <div v-if="versao" class="border-t border-gray-200 px-3 pt-3 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                <Link v-if="versaoRota" :href="route(versaoRota)" title="Ver alterações do sistema"
+                    class="rounded hover:text-cyan-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#23BACF] dark:hover:text-cyan-300">
+                    Versão v{{ versao }}
+                </Link>
+                <span v-else>Versão v{{ versao }}</span>
             </div>
         </aside>
 
