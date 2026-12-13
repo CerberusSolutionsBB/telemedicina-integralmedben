@@ -6,7 +6,6 @@ use App\Enums\QuestionRoleEnum;
 use App\Events\PatientCreated;
 use App\Http\Services\ExternalApi\ClubeBeneficiosService;
 use App\Http\Services\ExternalApi\SiprovExternalService;
-use App\Http\Services\ExternalApi\TelemedicinaService;
 use App\Interfaces\ExternalApiInterface;
 use App\Models\ExternalApiLog;
 use App\Models\Question;
@@ -17,7 +16,6 @@ class RegisterPatientToExternalApis
 {
     public function __construct(
         private ClubeBeneficiosService $clubeService,
-        private TelemedicinaService $telemedicinaService,
         private SiprovExternalService $siprovService,
     ) {}
 
@@ -35,19 +33,14 @@ class RegisterPatientToExternalApis
         // Sempre registra no clube de benefícios
         $this->call('clube_beneficios', $this->clubeService, $event, $payload);
 
-        // Registra na telemedicina apenas se:
-        // 1. O tenant tem a pergunta de plano configurada
-        // 2. O paciente respondeu a pergunta de plano (selecionou um plano)
+        // Telemedicina (TD Saúde) não é chamada aqui: vai junto do vínculo de telemedicina
+        // (PacienteTelemedicinaService), no cadastro do painel e no formulário público.
         $hasPlanQuestion = $tenant->questions()
             ->where('role', QuestionRoleEnum::Plan->value)
             ->exists();
 
-        if ($hasPlanQuestion && ! empty($payload['plan'])) {
-            $this->call('telemedicina', $this->telemedicinaService, $event, $payload);
-        }
-
-        // Integração SIPROV (associado + benefício)
-        // Mesmos critérios da telemedicina: tenant configurado + paciente respondeu plano
+        // Integração SIPROV (associado + benefício): tenant com a pergunta de plano
+        // configurada + paciente respondeu o plano.
         if ($hasPlanQuestion && ! empty($payload['plan'])) {
             $this->call('siprov', $this->siprovService, $event, $payload);
         }
